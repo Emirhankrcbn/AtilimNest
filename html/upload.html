@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>AtılımNest — Not Yükle</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/upload.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css"/>
+</head>
+<body data-page="upload">
+  <div id="sidebar-root"></div>
+
+  <div class="main">
+
+    <!-- BAŞLIK -->
+    <div class="page-header">
+      <div class="page-title">
+        📤 <span class="tr">Not Yükle</span><span class="en">Upload Note</span>
+      </div>
+      <div class="page-sub">
+        <span class="tr">Admin onayından sonra yayınlanır</span>
+        <span class="en">Published after admin approval</span>
+      </div>
+    </div>
+
+    <!-- SEKMELER -->
+    <div class="buddy-tabs">
+      <button class="buddy-tab aktif" onclick="uploadSekme(this,'sekme-yukle')">
+        📤 <span class="tr">Not Yükle</span><span class="en">Upload Note</span>
+      </button>
+      <button class="buddy-tab" onclick="uploadSekme(this,'sekme-notlarim')">
+        📋 <span class="tr">Notlarım</span><span class="en">My Notes</span>
+        <span class="buddy-tab-sayi" id="notlarim-toplam-sayi">0</span>
+      </button>
+    </div>
+
+    <!-- ─── SEKME 1: NOT YÜKLE ─── -->
+    <div id="sekme-yukle">
+
+      <div class="upload-info-band">
+        <span>ℹ️</span>
+        <div>
+          <div style="font-weight:700;font-size:13px;color:var(--blue)">
+            <span class="tr">Onay Süreci</span><span class="en">Approval Process</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted)">
+            <span class="tr">Admin inceledikten sonra yayınlanır, genellikle 24 saat içinde.</span>
+            <span class="en">Published after admin review, usually within 24 hours.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+
+        <!-- SOL: Form -->
+        <div class="card">
+          <div style="font-weight:700;font-size:14px;margin-bottom:16px">
+            📝 <span class="tr">Not Bilgileri</span><span class="en">Note Details</span>
+          </div>
+
+          <div style="margin-bottom:14px">
+            <label class="field-label"><span class="tr">Not Başlığı *</span><span class="en">Title *</span></label>
+            <input id="not-baslik" class="field-input" placeholder="Örn: Veri Yapıları — Ağaçlar..."/>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+            <div>
+              <label class="field-label"><span class="tr">Ders *</span><span class="en">Course *</span></label>
+              <select id="not-ders" class="field-input">
+                <option value="">Seç... / Select...</option>
+                <option>CMPE 201</option><option>CMPE 301</option><option>CMPE 305</option>
+                <option>ISE 301</option><option>ISE 401</option>
+                <option>SE 201</option><option>SE 301</option><option>SE 346</option>
+                <option value="diger">Diğer / Other</option>
+              </select>
+              <div id="not-ders-diger-wrap" style="display:none;margin-top:8px">
+                <input type="text" id="not-ders-diger" class="field-input"
+                  placeholder="Ders adını yazın..." style="width:100%">
+              </div>
+            </div>
+            <div>
+              <label class="field-label"><span class="tr">Konu</span><span class="en">Topic</span></label>
+              <input id="not-konu" class="field-input" placeholder="Graflar, AVL..."/>
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px">
+            <label class="field-label"><span class="tr">Açıklama</span><span class="en">Description</span></label>
+            <textarea id="not-aciklama" class="field-input" rows="2" style="resize:none"></textarea>
+          </div>
+
+          <!-- Erişim Tipi -->
+          <div style="margin-bottom:16px">
+            <label class="field-label"><span class="tr">Erişim Tipi *</span><span class="en">Access Type *</span></label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+              <div id="erisim-free" onclick="secErisim('free')" class="erisim-kutu"
+                style="padding:12px;border:2px solid var(--blue);border-radius:9px;cursor:pointer;background:var(--card);text-align:center;transition:all 0.2s">
+                <div style="font-weight:700;font-size:13px;color:var(--blue)">🆓 <span class="tr">Ücretsiz</span><span class="en">Free</span></div>
+                <div style="font-size:11px;color:var(--muted)"><span class="tr">Herkese açık</span><span class="en">Open to all</span></div>
+              </div>
+              <div id="erisim-paid" class="erisim-kutu" onclick="secErisim('paid')"
+                style="padding:12px;border:1.5px solid var(--border);border-radius:9px;cursor:pointer;background:var(--card);text-align:center;transition:all 0.2s">
+                <div style="font-weight:700;font-size:13px">💳 <span class="tr">Ücretli</span><span class="en">Paid</span></div>
+                <div style="font-size:11px;color:var(--muted)"><span class="tr">Abonelik veya satın al</span><span class="en">Subscription or purchase</span></div>
+              </div>
+            </div>
+            <div id="paid-options" class="paid-options-box" style="display:none">
+              <label class="field-label" style="margin-bottom:8px">FİYATLANDIRMA</label>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <div class="fiyat-tipi-btn" onclick="secFiyatTipi('satin',this)"
+                  style="flex:1;padding:8px;border-radius:8px;cursor:pointer;text-align:center;font-weight:700;font-size:13px">
+                  💳 <span class="tr">Satın Al</span><span class="en">Buy</span>
+                </div>
+                <div class="fiyat-tipi-btn" onclick="secFiyatTipi('abonelik',this)"
+                  style="flex:1;padding:8px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;text-align:center;background:var(--card);font-size:13px">
+                  ♾️ <span class="tr">Abonelik</span><span class="en">Subscription</span>
+                </div>
+              </div>
+              <div id="fiyat-input-wrap" style="margin-top:10px">
+                <label class="field-label">FİYAT (₺)</label>
+                <input id="not-fiyat" type="number" min="1" placeholder="Örn: 29" class="field-input" style="margin-top:6px">
+              </div>
+            </div>
+          </div>
+
+          <div id="upload-msg" style="display:none;margin-bottom:10px"></div>
+
+          <div style="display:flex;gap:10px">
+            <button id="yukle-btn" class="btn-primary" style="flex:1;padding:12px" onclick="yukleveGonder()">
+              📤 <span class="tr">Yükle ve Onaya Gönder</span><span class="en">Upload &amp; Submit</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SAĞ: Dosya Yükle -->
+        <div class="card">
+          <div style="font-weight:700;font-size:14px;margin-bottom:12px">
+            📁 <span class="tr">Dosya Yükle *</span><span class="en">Upload File *</span>
+          </div>
+          <div id="upload-drop-zone" class="upload-drop-zone"
+            ondragover="uploadDragOver(event)" ondragleave="uploadDragLeave(event)" ondrop="uploadDrop(event)"
+            onclick="triggerFileInput()">
+            <div style="color:var(--muted)">
+              <div style="font-size:32px;margin-bottom:8px">📄</div>
+              <div style="font-weight:600;font-size:13px;margin-bottom:4px">
+                <span class="tr">PDF veya Görsel</span><span class="en">PDF or Image</span>
+              </div>
+              <div style="font-size:12px;margin-bottom:12px">max. 50MB</div>
+              <button class="btn-outline" onclick="event.stopPropagation();triggerFileInput()" style="font-size:12px;padding:6px 14px">
+                <span class="tr">Dosya Seç</span><span class="en">Choose File</span>
+              </button>
+            </div>
+          </div>
+          <input id="upload-file-input" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.ppt,.pptx,.xls,.xlsx" style="display:none" onchange="onFileInputChange(this)">
+        </div>
+
+      </div>
+    </div><!-- /sekme-yukle -->
+
+
+    <!-- ─── SEKME 2: NOTLARIM ─── -->
+    <div id="sekme-notlarim" style="display:none">
+
+      <div class="filter-pills">
+        <div class="pill active" onclick="filterNotlarim(this,'hepsi')">
+          <span class="tr">Tümü</span><span class="en">All</span>
+          <span class="notlarim-sayi-pill" id="pill-sayi-hepsi">0</span>
+        </div>
+        <div class="pill" onclick="filterNotlarim(this,'yayin')">
+          <span class="tr">Yayında</span><span class="en">Published</span>
+          <span class="notlarim-sayi-pill yesil" id="pill-sayi-yayin">0</span>
+        </div>
+        <div class="pill" onclick="filterNotlarim(this,'bekliyor')">
+          <span class="tr">Bekliyor</span><span class="en">Pending</span>
+          <span class="notlarim-sayi-pill turuncu" id="pill-sayi-bekliyor">0</span>
+        </div>
+        <div class="pill" onclick="filterNotlarim(this,'reddedildi')">
+          <span class="tr">Reddedildi</span><span class="en">Rejected</span>
+          <span class="notlarim-sayi-pill kirmizi" id="pill-sayi-reddedildi">0</span>
+        </div>
+      </div>
+
+      <div id="notlarim-liste" class="three-col"></div>
+
+      <div id="notlarim-bos" style="display:none;text-align:center;padding:48px 20px;color:var(--muted)">
+        <div style="font-size:36px;margin-bottom:12px">📭</div>
+        <div style="font-weight:600;font-size:15px;margin-bottom:6px">
+          <span class="tr">Bu kategoride not yok</span><span class="en">No notes in this category</span>
+        </div>
+        <div style="font-size:13px">
+          <span class="tr">Not yükleyerek başlayabilirsin.</span>
+          <span class="en">Start by uploading a note.</span>
+        </div>
+      </div>
+
+    </div><!-- /sekme-notlarim -->
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/shared.js"></script>
+  <script src="../js/sidebar.js"></script>
+  <script src="../js/upload.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
+</body>
+</html>

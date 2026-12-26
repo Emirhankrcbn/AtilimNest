@@ -1,0 +1,163 @@
+/* ═══════════════════════════════════════════════════════════════
+   AtılımNest — buddies.css
+   Kullanım: buddies.html (Çalışma Arkadaşı sayfası)
+
+   Not: .buddy-tabs / .buddy-tab / .buddy-tab-sayi → shared.css §16
+
+   Bölümler:
+     1. Buddy Kartı
+     2. Gelen İstek Kartı
+     3. Badge'ler (buddy'e özgü)
+     4. Modal & Form
+     5. Zaman / Yöntem Seçimi
+     6. Toast Bildirimi
+     7. Responsive
+   ═══════════════════════════════════════════════════════════════ */
+
+
+/* ─── 1. BUDDY KARTI ────────────────────────────────────────── */
+.buddy-card {
+  transition: transform 0.18s, box-shadow 0.18s, background 0.3s, border 0.3s;
+}
+.buddy-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(10,31,68,0.10);
+}
+
+
+/* ─── 2. GELEN İSTEK KARTI ──────────────────────────────────── */
+.gelen-kart {
+  margin-bottom: 12px;
+  border-left: 3px solid var(--blue);
+}
+
+
+/* ─── 3. BADGE'LER (buddy'e özgü) ──────────────────────────── */
+/* Not: .badge-bekliyor shared.css'de tanımlıdır */
+.gelen-kart .badge-bekliyor {
+  background: var(--orange-bg);
+  color: var(--orange);
+  border: 1px solid rgba(123,63,0,0.15);
+  padding: 2px 7px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.badge-kabul {
+  background: var(--green-bg);
+  color: var(--green);
+  border: 1px solid rgba(26,94,56,0.15);
+  padding: 2px 7px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.badge-benim {
+  background: var(--blue-light);
+  color: var(--blue);
+  border: 1px solid rgba(0,48,135,0.15);
+  padding: 2px 7px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+
+/* ─── 4. MODAL & FORM ───────────────────────────────────────── */
+.buddy-modal-box {
+  max-width: 460px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.buddy-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.buddy-input {
+  width: 100%;
+  padding: 8px 11px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  background: var(--gray);
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s;
+}
+.buddy-input:focus { border-color: var(--mid); }
+
+
+/* ─── 5. ZAMAN / YÖNTEM SEÇİMİ ─────────────────────────────── */
+.zaman-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.yontem-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+
+.zaman-kart {
+  padding: 8px 6px;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.15s, border-color 0.15s, transform 0.18s, box-shadow 0.18s;
+}
+.zaman-kart:hover {
+  background: var(--gray);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(10,31,68,0.08);
+}
+.zaman-kart.secili-kart {
+  border-color: var(--blue);
+  background: var(--blue-light);
+  color: var(--blue);
+}
+
+.zaman-ikon { display: block; margin-bottom: 3px; font-size: 18px; }
+.zaman-isim { font-size: 12px; font-weight: 600; }
+.zaman-saat { margin-top: 1px; font-size: 10px; color: var(--muted); }
+
+
+/* ─── 6. TOAST BİLDİRİMİ ────────────────────────────────────── */
+.buddy-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  z-index: 9999;
+  max-width: 90vw;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  opacity: 0;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+.buddy-toast.goster {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+
+/* ─── 7. RESPONSIVE ─────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .buddy-modal-box { max-height: 85vh; padding: 14px 12px; }
+  .zaman-kart      { padding: 6px 4px; }
+  .zaman-ikon      { font-size: 15px; }
+  .zaman-isim      { font-size: 11px; }
+  .zaman-saat      { font-size: 9px; }
+}

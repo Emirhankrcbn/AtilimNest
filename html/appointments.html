@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>AtılımNest — Randevu</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/appointments.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css"/>
+</head>
+<body data-page="appointments">
+  <div id="sidebar-root"></div>
+
+  <div class="main">
+    <div class="page-header" style="margin-bottom:8px">
+      <div class="page-title">
+        📅 <span class="tr">Randevu</span><span class="en">Appointments</span>
+      </div>
+      <div class="page-sub">
+        <span class="tr">Ofis saatlerini görüntüle ve randevu al</span>
+        <span class="en">View office hours and book appointments</span>
+      </div>
+    </div>
+
+    <!-- Ana sekmeler -->
+    <div class="buddy-tabs" style="margin-bottom:16px">
+      <button class="buddy-tab aktif" onclick="apptSekme(this,'randevu-al')">
+        📅 <span class="tr">Randevu Al</span><span class="en">Book Appointment</span>
+      </button>
+      <button class="buddy-tab" onclick="apptSekme(this,'randevularim')">
+        📋 <span class="tr">Randevularım</span><span class="en">My Appointments</span>
+        <span class="buddy-tab-sayi bekleyen" id="rtab-toplam">0</span>
+      </button>
+    </div>
+
+    <div id="sekme-randevu-al">
+    <div class="filter-pills" style="margin-bottom:8px">
+      <div class="pill active" onclick="filterHoca(this,'all')">
+        <span class="tr">Tümü</span><span class="en">All</span>
+      </div>
+      <div class="pill" onclick="filterHoca(this,'CMPE')">CMPE</div>
+      <div class="pill" onclick="filterHoca(this,'SE')">SE</div>
+    </div>
+
+    <div class="appt-main-container">
+
+      <!-- SOL: Hoca listesi -->
+      <div class="appt-left-panel">
+        <div class="card" style="padding:12px;">
+          <div style="font-weight:700;font-size:13px;margin-bottom:10px">
+            👨‍🏫 <span class="tr">Öğretim Görevlisi Seç</span><span class="en">Select Instructor</span>
+          </div>
+          <input
+            data-tr="Hoca adı ara..."
+            data-en="Search instructor..."
+            placeholder="Hoca adı ara..."
+            oninput="araHoca(this.value)"
+            style="width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;background:var(--gray);color:var(--text);margin-bottom:10px;box-sizing:border-box"
+          />
+
+          <div id="hocaListesi" class="hoca-listesi-ic">
+
+            <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;padding:2px 0 4px">CMPE</div>
+
+            <div class="kisi-karti" data-id="terzio" data-dept="CMPE" onclick="hocaSec('terzio',this)"
+              style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer">
+              <div style="width:30px;height:30px;border-radius:50%;background:#003087;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">TT</div>
+              <div style="min-width:0">
+                <div style="font-weight:600;font-size:13px">Dr. Tuncay Terzioğlu</div>
+                <div style="font-size:11px;color:var(--muted)">CMPE · Müh. 1027</div>
+                <div style="font-size:11px;color:var(--blue)">
+                  <span class="tr">Çar &amp; Per 11:30–13:20</span>
+                  <span class="en">Wed &amp; Thu 11:30–13:20</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="kisi-karti" data-id="sezen" data-dept="CMPE" onclick="hocaSec('sezen',this)"
+              style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer">
+              <div style="width:30px;height:30px;border-radius:50%;background:#1a7a3c;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">AS</div>
+              <div style="min-width:0">
+                <div style="font-weight:600;font-size:13px">Dr. Arda Sezen</div>
+                <div style="font-size:11px;color:var(--muted)">CMPE · Müh. 1026</div>
+                <div style="font-size:11px;color:var(--blue)">
+                  <span class="tr">Çar &amp; Per 11:30–13:20</span>
+                  <span class="en">Wed &amp; Thu 11:30–13:20</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="kisi-karti" data-id="kilic" data-dept="CMPE" onclick="hocaSec('kilic',this)"
+              style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer">
+              <div style="width:30px;height:30px;border-radius:50%;background:#6b21a8;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">HK</div>
+              <div style="min-width:0">
+                <div style="font-weight:600;font-size:13px">Dr. Hürevren Kılıç</div>
+                <div style="font-size:11px;color:var(--muted)">CMPE · Müh. 2035</div>
+                <div style="font-size:11px;color:var(--blue)">
+                  <span class="tr">Çar 13:30–14:20 · Cum 16:30–17:20</span>
+                  <span class="en">Wed 13:30–14:20 · Fri 16:30–17:20</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;padding:6px 0 4px;margin-top:4px">SE</div>
+
+            <div class="kisi-karti" data-id="kalem" data-dept="SE" onclick="hocaSec('kalem',this)"
+              style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer">
+              <div style="width:30px;height:30px;border-radius:50%;background:#b45309;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">GK</div>
+              <div style="min-width:0">
+                <div style="font-weight:600;font-size:13px">Dr. Güler Kalem</div>
+                <div style="font-size:11px;color:var(--muted)">SE · Müh. B1007</div>
+                <div style="font-size:11px;color:var(--blue)">
+                  <span class="tr">Sal &amp; Çar 14:30–15:20</span>
+                  <span class="en">Tue &amp; Wed 14:30–15:20</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="kisi-karti" data-id="akcaokan" data-dept="SE" onclick="hocaSec('akcaokan',this)"
+              style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer">
+              <div style="width:30px;height:30px;border-radius:50%;background:#be185d;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">AA</div>
+              <div style="min-width:0">
+                <div style="font-weight:600;font-size:13px">Dr. Aylin Akça Okan</div>
+                <div style="font-size:11px;color:var(--muted)">SE · Müh. B1019</div>
+                <div style="font-size:11px;color:var(--blue)">
+                  <span class="tr">Sal &amp; Çar 14:30–16:20</span>
+                  <span class="en">Tue &amp; Wed 14:30–16:20</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="kisi-karti" data-id="turhan" data-dept="SE" onclick="hocaSec('turhan',this)"
+              style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer">
+              <div style="width:30px;height:30px;border-radius:50%;background:#0e7490;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">CT</div>
+              <div style="min-width:0">
+                <div style="font-weight:600;font-size:13px">Dr. Çiğdem Turhan</div>
+                <div style="font-size:11px;color:var(--muted)">SE · Müh. 2017</div>
+                <div style="font-size:11px;color:var(--red)">
+                  <span class="tr">E-posta ile iletişime geçin</span>
+                  <span class="en">Contact via email</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- SAĞ: Takvim + Slotlar + Randevularım -->
+      <div class="appt-right-panel">
+
+        <div class="card" style="padding:12px">
+          <!-- Takvim başlığı -->
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <button onclick="calPrev()" class="ek-btn" style="font-size:18px;padding:2px 8px;line-height:1;">‹</button>
+            <span id="calMonthLabel" style="font-weight:700;font-size:13px;"></span>
+            <button onclick="calNext()" class="ek-btn" style="font-size:18px;padding:2px 8px;line-height:1;">›</button>
+          </div>
+          <div id="calDayHeaders" style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;margin-bottom:4px">
+            <div style="font-size:10px;color:var(--muted);font-weight:600"><span class="tr">Pzt</span><span class="en">Mon</span></div>
+            <div style="font-size:10px;color:var(--muted);font-weight:600"><span class="tr">Sal</span><span class="en">Tue</span></div>
+            <div style="font-size:10px;color:var(--muted);font-weight:600"><span class="tr">Çar</span><span class="en">Wed</span></div>
+            <div style="font-size:10px;color:var(--muted);font-weight:600"><span class="tr">Per</span><span class="en">Thu</span></div>
+            <div style="font-size:10px;color:var(--muted);font-weight:600"><span class="tr">Cum</span><span class="en">Fri</span></div>
+            <div style="font-size:10px;color:var(--muted);font-weight:600"><span class="tr">Cmt</span><span class="en">Sat</span></div>
+            <div style="font-size:10px;color:var(--muted);font-weight:600"><span class="tr">Paz</span><span class="en">Sun</span></div>
+          </div>
+          <div id="calGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin-top:2px"></div>
+          <div style="display:flex;gap:12px;margin-top:8px;font-size:11px;color:var(--muted)">
+            <span>
+              <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-right:3px"></span>
+              <span class="tr">Müsait gün</span><span class="en">Available</span>
+            </span>
+            <span>
+              <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--navy);margin-right:3px"></span>
+              <span class="tr">Bugün</span><span class="en">Today</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="card" style="padding:10px">
+          <div style="font-weight:700;font-size:12px;margin-bottom:3px">
+            🕐 <span class="tr">Müsait Saatler</span><span class="en">Available Slots</span>
+          </div>
+          <div id="slotDateLabel" style="font-size:12px;color:#7a8baa;margin-bottom:10px"></div>
+          <div id="slotList" style="min-height:60px"></div>
+          <div class="card" style="margin-top:12px;background:rgba(74,144,217,0.08);border:1px solid rgba(74,144,217,0.2);padding:10px 12px">
+            <div style="font-weight:700;font-size:13px;color:var(--blue)">
+              🔔 <span class="tr">Otomatik Hatırlatıcı</span><span class="en">Auto Reminder</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">
+              <span class="tr">Randevunuzdan 24 saat önce e-posta gönderilir.</span>
+              <span class="en">You will receive an email reminder 24 hours before your appointment.</span>
+            </div>
+          </div>
+        </div>
+
+        
+
+      </div>
+    </div>
+    </div><!-- /sekme-randevu-al -->
+
+    <!-- SEKME 2: Randevularım -->
+    <div id="sekme-randevularim" style="display:none">
+      <div class="card" style="padding:10px">
+      
+                <!-- Sekmeler -->
+              <div class="filter-pills">
+                <div class="pill active" onclick="randevuSekme(this,'hepsi')">
+                  <span class="tr">Tümü</span><span class="en">All</span>
+                  <span class="notlarim-sayi-pill" id="rtab-hepsi">0</span>
+                </div>
+                <div class="pill" onclick="randevuSekme(this,'onaylandi')">
+                  <span class="tr">Onaylanan</span><span class="en">Confirmed</span>
+                  <span class="notlarim-sayi-pill yesil" id="rtab-onaylandi">0</span>
+                </div>
+                <div class="pill" onclick="randevuSekme(this,'bekliyor')">
+                  <span class="tr">Bekleyen</span><span class="en">Pending</span>
+                  <span class="notlarim-sayi-pill turuncu" id="rtab-bekliyor">0</span>
+                </div>
+                <div class="pill" onclick="randevuSekme(this,'reddedildi')">
+                  <span class="tr">Reddedilen</span><span class="en">Rejected</span>
+                  <span class="notlarim-sayi-pill kirmizi" id="rtab-reddedildi">0</span>
+                </div>
+              </div>
+      
+                <!-- Randevu listesi -->
+                <div id="myApptList" style="margin-top:10px">
+                </div>
+      </div>
+    </div><!-- /sekme-randevularim -->
+
+  </div>
+
+  <!-- Randevu Al Modal -->
+  <div class="modal-overlay" id="randevu-al-modal" onclick="if(event.target===this)this.classList.remove('show')">
+    <div class="modal-box" onclick="event.stopPropagation()" style="max-width:460px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+        <div style="font-weight:800;font-size:17px">
+          📅 <span class="tr">Randevu Al</span><span class="en">Book Appointment</span>
+        </div>
+        <button onclick="document.getElementById('randevu-al-modal').classList.remove('show')"
+          style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)">✕</button>
+      </div>
+      <div style="background:var(--gray);border-radius:10px;padding:12px 14px;margin-bottom:16px">
+        <div style="font-weight:700;font-size:14px" id="rm-hoca">Dr. Tuncay Terzioğlu</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:2px" id="rm-gun-saat">
+          <span class="tr">Çarşamba · 12:30–13:20</span><span class="en">Wednesday · 12:30–13:20</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted)" id="rm-oda">Müh. 1027 · CMPE</div>
+      </div>
+      <div style="margin-bottom:14px">
+        <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);display:block;margin-bottom:6px">
+          <span class="tr">Başlangıç Saati</span><span class="en">Start Time</span>
+        </label>
+        <select id="rm-saat" class="field-input"></select>
+      </div>
+      <div style="margin-bottom:14px">
+        <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);display:block;margin-bottom:6px">
+          <span class="tr">Görüşme Süresi</span><span class="en">Duration</span>
+          <span style="color:var(--muted);font-weight:400">(<span class="tr">min. 15 dk</span><span class="en">min. 15 min</span>)</span>
+        </label>
+        <div id="rm-sure-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+          <div class="sure-btn aktif-sure" onclick="sureSec(this,15)">15 <span class="tr">dk</span><span class="en">min</span></div>
+          <div class="sure-btn" onclick="sureSec(this,30)">30 <span class="tr">dk</span><span class="en">min</span></div>
+          <div class="sure-btn" onclick="sureSec(this,45)">45 <span class="tr">dk</span><span class="en">min</span></div>
+          <div class="sure-btn" onclick="sureSec(this,60)">60 <span class="tr">dk</span><span class="en">min</span></div>
+        </div>
+        <input type="hidden" id="rm-sure" value="15" />
+      </div>
+      <div style="margin-bottom:14px">
+        <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);display:block;margin-bottom:6px">
+          <span class="tr">Ders</span><span class="en">Course</span>
+          <span style="color:var(--red)">*</span>
+        </label>
+        <select id="rm-ders" class="field-input">
+          <option value="">-- <span class="tr">Ders Seçin</span><span class="en">Select Course</span> --</option>
+          <option value="CMPE 201">CMPE 201 — Veri Yapıları</option>
+          <option value="CMPE 301">CMPE 301 — Algoritma Analizi</option>
+          <option value="CMPE 305">CMPE 305 — İşletim Sistemleri</option>
+          <option value="ISE 301">ISE 301 — Bilgi Teknolojileri</option>
+          <option value="ISE 401">ISE 401 — Veritabanı</option>
+          <option value="ISE 405">ISE 405 — BT Hizmetleri</option>
+          <option value="SE 201">SE 201 — Yazılım Mühendisliği</option>
+          <option value="SE 346">SE 346 — Yazılım Geliştirme</option>
+          <option value="diger">Diğer / Other</option>
+        </select>
+        <div id="rm-ders-diger-wrap" style="display:none;margin-top:8px">
+          <input type="text" id="rm-ders-diger" class="field-input"
+            placeholder="Ders adını yazın..."
+            data-tr="Ders adını yazın..." data-en="Enter course name..."
+            style="width:100%">
+        </div>
+      </div>
+      <div style="margin-bottom:20px">
+        <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);display:block;margin-bottom:6px">
+          <span class="tr">Konu / Soru</span><span class="en">Topic / Question</span>
+          <span style="color:var(--red)">*</span>
+        </label>
+        <textarea id="rm-konu" class="field-input" rows="3"
+          data-tr="Örn: Veri yapıları ödevi, sınav soruları..."
+          data-en="e.g. Data structures homework, exam questions..."
+          placeholder="Örn: Veri yapıları ödevi, sınav soruları..."
+          style="resize:none"></textarea>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn-primary" style="flex:1;padding:12px" onclick="randevuOnayla()">
+          📩 <span class="tr">Randevu İste</span><span class="en">Request Appointment</span>
+        </button>
+        <button class="btn-outline" onclick="document.getElementById('randevu-al-modal').classList.remove('show')">
+          <span class="tr">İptal</span><span class="en">Cancel</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/shared.js"></script>
+  <script src="../js/sidebar.js"></script>
+  <script src="../js/appointments.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
+</body>
+</html>

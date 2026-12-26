@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>AtılımNest — Derslerim</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/egitmen.css">
+</head>
+<body data-page="courses" class="lang-tr">
+
+  <div id="sidebar-root"></div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">📁 <span class="tr">Derslerim</span><span class="en">My Courses</span></div>
+      <div class="page-sub">
+        <span class="tr">Yönettiğiniz dersler ve haftalık programınız.</span>
+        <span class="en">Courses you manage and your weekly schedule.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📅 <span class="tr">Haftalık Programım</span><span class="en">My Weekly Schedule</span></div>
+      
+      <div class="courses-layout">
+        <div class="cal-mini">
+          <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-weight:700;font-size:13px">
+            <button onclick="ayGeriCourses()" style="border:none;background:none;cursor:pointer;color:var(--muted)">&lsaquo;</button>
+            <div>
+              <span id="cal-month-courses-tr" class="tr"></span>
+              <span id="cal-month-courses-en" class="en"></span>
+            </div>
+            <button onclick="ayIleriCourses()" style="border:none;background:none;cursor:pointer;color:var(--muted)">&rsaquo;</button>
+          </div>
+          <div class="cal-grid" style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px">
+            <div><span class="tr">Pt</span><span class="en">Mo</span></div>
+            <div><span class="tr">Sa</span><span class="en">Tu</span></div>
+            <div><span class="tr">Ça</span><span class="en">We</span></div>
+            <div><span class="tr">Pe</span><span class="en">Th</span></div>
+            <div><span class="tr">Cu</span><span class="en">Fr</span></div>
+            <div><span class="tr">Ct</span><span class="en">Sa</span></div>
+            <div><span class="tr">Pz</span><span class="en">Su</span></div>
+          </div>
+          <div class="cal-grid" id="dinamik-takvim-courses-gunleri"></div>
+        </div>
+
+        <div class="schedule-container">
+          <div class="schedule-grid" id="schedule-grid-container">
+            </div>
+          
+          <div style="margin-top: 16px; text-align: right;">
+            <button class="btn-outline" onclick="programModalAc()">
+              ✏️ <span class="tr">Programı Düzenle</span><span class="en">Edit Schedule</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h3 style="font-size: 16px; font-weight: 700;">📚 <span class="tr">Verilen Dersler</span></h3>
+      <button class="btn-primary" onclick="alert('Yeni ders ekleme modalı yakında.')" style="padding: 8px 16px; font-size: 13px;"><span class="tr">+ Yeni Ders Ekle</span><span class="en">+ Add New Course</span></button>
+    </div>
+    
+    <div class="grid-3" id="dersler-container">
+      <div class="card course-card">
+        <div class="course-header">
+          <span class="badge badge-blue">CMPE 201</span>
+          <span class="students-count">👥 32 <span class="tr">Öğrenci</span><span class="en">Students</span></span>
+        </div>
+        <h3 class="course-title"><span class="tr">Veri Yapıları</span><span class="en">Data Structures</span></h3>
+        <p class="course-desc">Ağaçlar, graflar ve karmaşık veri tiplerinin algoritmik temelleri.</p>
+        <div class="course-actions">
+          <button class="btn-primary">⚙️ <span class="tr">Yönet</span><span class="en">Manage</span></button>
+          <button class="btn-outline">📤 <span class="tr">Yükle</span><span class="en">Upload</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="program-modal" onclick="if(event.target===this) programModalKapat()">
+    <div class="modal-box" style="max-width:540px;width:100%;padding:24px" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h2 style="font-weight:800;font-size:16px;margin:0">
+          ✏️ <span class="tr">Haftalık Program Düzenle</span><span class="en">Edit Weekly Schedule</span>
+        </h2>
+        <button onclick="programModalKapat()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)">✕</button>
+      </div>
+
+      <div class="buddy-tabs" style="margin-bottom:16px; display:flex; gap:10px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+        <button class="buddy-tab aktif" id="prog-tab-1" onclick="programSekmeDegistir(1)" style="flex:1; padding:8px; border:none; background:transparent; font-weight:700; cursor:pointer;">
+          📋 <span class="tr">Mevcut Program</span><span class="en">Current Schedule</span>
+        </button>
+        <button class="buddy-tab" id="prog-tab-2" onclick="programSekmeDegistir(2)" style="flex:1; padding:8px; border:none; background:transparent; font-weight:700; cursor:pointer;">
+          ➕ <span class="tr">Yeni Blok Ekle</span><span class="en">Add Block</span>
+        </button>
+      </div>
+
+      <div id="prog-sekme-1">
+        <div id="prog-liste" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto"></div>
+        <div id="prog-bos" style="display:none;text-align:center;padding:32px;color:var(--muted);font-size:13px">
+          <div style="font-size:28px;margin-bottom:8px">📭</div>
+          <span class="tr">Programınız şu an boş.</span><span class="en">Your schedule is empty.</span>
+        </div>
+        <button class="btn-primary" style="width:100%; margin-top:16px; padding:11px; text-align:center; justify-content:center;" onclick="programYayinla()">
+          🚀 <span class="tr">Değişiklikleri Yayınla</span><span class="en">Publish Changes</span>
+        </button>
+      </div>
+
+      <div id="prog-sekme-2" style="display:none; text-align:left;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px">
+          <div>
+            <label style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;display:block">Tür / Type</label>
+            <select id="prog-tur" class="field-input" style="width:100%; padding:8px; border-radius:6px; border:1px solid var(--border);" onchange="progTurDegisti()">
+              <option value="course">Ders / Course</option>
+              <option value="office">Ofis Saati / Office Hour</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;display:block">Renk / Color</label>
+            <select id="prog-renk" class="field-input" style="width:100%; padding:8px; border-radius:6px; border:1px solid var(--border);">
+              <option value="bg-blue">Mavi (Blue)</option>
+              <option value="bg-purple">Mor (Purple)</option>
+              <option value="bg-orange">Turuncu (Orange)</option>
+              <option value="bg-green">Yeşil (Green)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="prog-ders-detay" style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px">
+          <div>
+            <label style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;display:block">Ders Kodu (Örn: CMPE 201)</label>
+            <input type="text" id="prog-kod" class="field-input" style="width:100%; padding:8px; border-radius:6px; border:1px solid var(--border);">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;display:block">Sınıf/Lab (Örn: B102)</label>
+            <input type="text" id="prog-sinif" class="field-input" style="width:100%; padding:8px; border-radius:6px; border:1px solid var(--border);">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:16px">
+          <div>
+            <label style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;display:block">Gün / Day</label>
+            <select id="prog-gun" class="field-input" style="width:100%; padding:8px; border-radius:6px; border:1px solid var(--border);">
+              <option value="0">Pazartesi / Mon</option>
+              <option value="1">Salı / Tue</option>
+              <option value="2">Çarşamba / Wed</option>
+              <option value="3">Perşembe / Thu</option>
+              <option value="4">Cuma / Fri</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;display:block">Başlangıç (Ders No)</label>
+            <select id="prog-bas" class="field-input" style="width:100%; padding:8px; border-radius:6px; border:1px solid var(--border);">
+              <option value="1">1 — 09:30–10:20</option>
+              <option value="2">2 — 10:30–11:20</option>
+              <option value="3">3 — 11:30–12:20</option>
+              <option value="4">4 — 12:30–13:20</option>
+              <option value="5">5 — 13:30–14:20</option>
+              <option value="6">6 — 14:30–15:20</option>
+              <option value="7">7 — 15:30–16:20</option>
+              <option value="8">8 — 16:30–17:20</option>
+              <option value="9">9 — 17:30–18:20</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;display:block">Süre (Kaç Ders)</label>
+            <select id="prog-sure" class="field-input" style="width:100%; padding:8px; border-radius:6px; border:1px solid var(--border);">
+              <option value="1">1 Ders (50 dk)</option>
+              <option value="2">2 Ders (100 dk)</option>
+              <option value="3">3 Ders (150 dk)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="prog-ekle-msg" style="display:none;margin-bottom:8px;font-size:13px;padding:8px 12px;border-radius:8px"></div>
+        <button class="btn-primary" style="width:100%;padding:11px;text-align:center;justify-content:center" onclick="programEkle()">
+          ➕ <span class="tr">Listeye Ekle</span><span class="en">Add to List</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/shared.js"></script>
+  <script src="../js/egitmen-sidebar.js"></script>
+  <script src="../js/egitmen-dersler.js"></script>
+
+</body>
+</html>

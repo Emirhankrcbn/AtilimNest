@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>AtılımNest — Eğitmen Randevular</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/egitmen.css">
+</head>
+<body data-page="appointments">
+
+  <div id="sidebar-root"></div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">📅 <span class="tr">Randevular</span><span class="en">Appointments</span></div>
+      <div class="page-sub">
+        <span class="tr">Öğrencilerden gelen bekleyen randevu taleplerini yönetin.</span>
+        <span class="en">Manage pending appointment requests from students.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom: 20px;">
+        📬 <span class="tr">Bekleyen Talepler</span><span class="en">Pending Requests</span>
+      </div>
+
+      <div class="req-table-wrap">
+        <table class="req-table" style="width: 100%; text-align: left; border-collapse: collapse;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--border); padding-bottom: 10px;">
+              <th style="padding: 10px;"><span class="tr">ÖĞRENCİ</span><span class="en">STUDENT</span></th>
+              <th style="padding: 10px;"><span class="tr">DERS</span><span class="en">COURSE</span></th>
+              <th style="padding: 10px;"><span class="tr">KONU</span><span class="en">TOPIC</span></th>
+              <th style="padding: 10px;"><span class="tr">TARİH & SAAT</span><span class="en">DATE & TIME</span></th>
+              <th style="padding: 10px; text-align: center;"><span class="tr">İŞLEM</span><span class="en">ACTION</span></th>
+            </tr>
+          </thead>
+          <tbody id="req-tbody-appt">
+            <tr>
+              <td colspan="5" style="text-align: center; padding: 30px; color: var(--muted);">Yükleniyor...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn-outline" onclick="window.location.href='egitmen-gecmis.html'">
+          📋 <span class="tr">Geçmişi Gör</span><span class="en">View History</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/shared.js"></script>
+  
+  <script src="../js/egitmen-sidebar.js"></script>
+  <script src="../js/egitmen-randevular.js"></script>
+
+</body>
+</html>

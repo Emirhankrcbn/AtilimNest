@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AtılımNest — Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+
+<body class="lang-tr">
+
+  <!-- ── SIDEBAR ────────────────────────────────────────── -->
+  <aside class="admin-sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand">Atılım<span>Nest</span></div>
+      <span class="role-badge">YÖNETİCİ</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">GENEL</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)">
+        <span class="nav-icon">📊</span>
+        <span class="tr">Genel Bakış</span><span class="en">Dashboard</span>
+      </div>
+      <div class="nav-section-label">İÇERİK</div>
+      <div class="nav-item" onclick="showPage('approvals',this)">
+        <span class="nav-icon">📋</span>
+        <span class="tr">Not Onayları</span><span class="en">Note Approvals</span>
+        <span class="nav-badge" id="note-badge">0</span>
+      </div>
+      <div class="nav-item" onclick="showPage('history',this)">
+        <span class="nav-icon">📁</span>
+        <span class="tr">Onay Geçmişi</span><span class="en">Approval History</span>
+      </div>
+      <div class="nav-section-label">KULLANICI</div>
+      <div class="nav-item" onclick="showPage('users',this)">
+        <span class="nav-icon">👥</span>
+        <span class="tr">Kullanıcılar</span><span class="en">Users</span>
+      </div>
+      <div class="nav-item" onclick="showPage('complaints',this)">
+        <span class="nav-icon">🚩</span>
+        <span class="tr">Şikayetler</span><span class="en">Complaints</span>
+        <span class="nav-badge" id="complaint-badge">0</span>
+      </div>
+      <div class="nav-section-label">FİNANS</div>
+      <div class="nav-item" onclick="showPage('revenue',this)">
+        <span class="nav-icon">💰</span>
+        <span class="tr">Gelir Raporu</span><span class="en">Revenue</span>
+      </div>
+      <div class="nav-section-label">SİSTEM</div>
+      <div class="nav-item" onclick="showPage('settings',this)">
+        <span class="nav-icon">⚙️</span>
+        <span class="tr">Ayarlar</span><span class="en">Settings</span>
+      </div>
+    </nav>
+    <div class="sidebar-bottom">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="color:rgba(255,255,255,0.5);font-size:12px;display:flex;align-items:center;gap:6px">
+          <span id="dark-icon">🌙</span>
+          <span class="tr">Ekran Modu</span><span class="en">Dark Mode</span>
+        </div>
+        <div id="dark-toggle" onclick="toggleDark()"
+          style="position:relative;width:34px;height:18px;background:rgba(255,255,255,0.2);border-radius:10px;cursor:pointer;transition:0.2s">
+          <div class="toggle-knob"
+            style="position:absolute;top:2px;left:2px;width:14px;height:14px;background:#fff;border-radius:50%;transition:0.2s">
+          </div>
+        </div>
+      </div>
+      <div class="lang-row">
+        <button class="lang-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+      <div class="admin-user">
+        <div class="admin-avatar">A</div>
+        <div>
+          <div class="admin-user-name">Admin</div>
+          <div class="admin-user-role"><span class="tr">Yönetici</span><span class="en">Administrator</span></div>
+        </div>
+      </div>
+      <button onclick="cikisYap()"
+        style="width:100%;margin-top:10px;padding:8px;border-radius:8px;border:none;background:rgba(200,16,46,0.15);color:#f87171;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">
+        🚪 <span class="tr">Çıkış Yap</span><span class="en">Sign Out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ───────────────────────────────────────────── -->
+  <!-- MOBILE BAR (≤768px'de görünür, shared.css .mobile-bar stilini kullanır) -->
+  <div class="mobile-bar">
+    <div class="mobile-brand">Atılım<span>Nest</span></div>
+    <button class="hamburger" id="hbg" onclick="toggleSidebar()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+  <main class="admin-main">
+
+    <!-- DASHBOARD -->
+    <div class="admin-page active" id="page-dashboard">
+      <div class="admin-topbar">
+        <div>
+          <div class="page-sub">
+            <span class="tr">Platform genel durumu — <span id="dash-tarih-tr"></span></span>
+            <span class="en">Platform overview — <span id="dash-tarih-en"></span></span>
+          </div>
+        </div>
+        <div class="system-status">
+          <div class="status-dot"></div>
+          <span class="tr">Sistem Çevrimiçi</span><span class="en">System Online</span>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue">👤</div>
+          <div>
+            <div class="stat-val" id="dash-user-count">0</div>
+            <div class="stat-label"><span class="tr">Toplam Kullanıcı</span><span class="en">Total Users</span></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber">📋</div>
+          <div>
+            <div class="stat-val" id="dash-pending-count">0</div>
+            <div class="stat-label"><span class="tr">Onay Bekleyen</span><span class="en">Pending Approval</span></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">💰</div>
+          <div>
+            <div class="stat-val">₺8.420</div>
+            <div class="stat-label"><span class="tr">Bu Ay Gelir</span><span class="en">This Month Revenue</span></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">🚩</div>
+          <div>
+            <div class="stat-val" id="dash-complaint-count">0</div>
+            <div class="stat-label"><span class="tr">Açık Şikayet</span><span class="en">Open Complaints</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">📄 <span class="tr">Onay Bekleyen Notlar</span><span class="en">Pending
+                Notes</span></div>
+            <span class="panel-count">0</span>
+          </div>
+          <div id="dash-note-list">
+          </div>
+          <div style="text-align:center;margin-top:12px">
+            <button class="see-all" onclick="showPage('approvals',document.querySelector('[onclick*=approvals]'))">
+              <span class="tr">Tümünü Gör (<span id="tumunu-gor-sayi">0</span>)</span>
+              <span class="en">See All (<span id="tumunu-gor-sayi-en">0</span>)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="right-col">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">👤 <span class="tr">Son Kayıtlar</span><span class="en">Recent Signups</span>
+              </div>
+            </div>
+            <div id="dash-recent-users">
+              <div style="text-align:center;padding:12px;color:var(--muted);font-size:12px">Yükleniyor...</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">💰 <span class="tr">Gelir Özeti</span><span class="en">Revenue Summary</span>
+              </div>
+            </div>
+            <div class="revenue-row">
+              <span class="revenue-label"><span class="tr">Aylık Abonelik</span><span class="en">Monthly
+                  Subscription</span></span>
+              <span class="revenue-val">₺5.840</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:69%;background:var(--blue)"></div>
+            </div>
+            <div class="revenue-row">
+              <span class="revenue-label"><span class="tr">Tek Seferlik</span><span class="en">One-time</span></span>
+              <span class="revenue-val">₺2.580</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:31%;background:var(--red)"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border)">
+              <span style="font-size:12px;color:var(--muted)"><span class="tr">Toplam</span><span
+                  class="en">Total</span></span>
+              <span style="font-size:14px;font-weight:800;color:var(--green)">₺8.420</span>
+            </div>
+          </div>
+
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">🚩 <span class="tr">Son Şikayetler</span><span class="en">Recent
+                  Complaints</span></div>
+            </div>
+            <div id="dash-complaints-list">
+              <div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">
+                <span class="tr">Henüz şikayet yok.</span><span class="en">No complaints yet.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOT ONAYLARI -->
+    <div class="admin-page" id="page-approvals">
+      <div class="admin-topbar">
+        <div>
+          <div class="page-title">📋 <span class="tr">Not Onayları</span><span class="en">Note Approvals</span></div>
+          <div class="page-sub"><span class="tr">Admin onayı bekleyen notlar</span><span class="en">Notes pending admin
+              approval</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="search-bar">
+          <input id="approvals-arama" class="search-input" placeholder="Not ara..." data-tr="Not ara..." data-en="Search notes..." oninput="approvalsFiltrele()">
+          <select id="approvals-kurs-filtre" class="filter-select" onchange="approvalsFiltrele()">
+            <option value="" data-tr="Tüm Dersler" data-en="All Courses">Tüm Dersler</option>
+          </select>
+          <select id="approvals-tip-filtre" class="filter-select" onchange="approvalsFiltrele()">
+            <option value="" data-tr="Tüm Tipler" data-en="All Types">Tüm Tipler</option>
+            <option value="free" data-tr="Ücretsiz" data-en="Free">Ücretsiz</option>
+            <option value="paid" data-tr="Ücretli" data-en="Paid">Ücretli</option>
+          </select>
+        </div>
+
+        <div id="bulk-toolbar"
+          style="display:none;align-items:center;gap:10px;padding:10px 12px;background:var(--blue-light);border-radius:8px;margin-bottom:12px;border:1px solid #bfdbfe">
+          <span style="font-size:13px;font-weight:600;color:var(--blue)">
+            <span id="selected-count">0</span>
+            <span class="tr"> not seçildi</span><span class="en"> notes selected</span>
+          </span>
+          <button onclick="bulkAction('approve')"
+            style="padding:6px 14px;background:#16a34a;color:white;border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer">
+            ✓ <span class="tr">Tümünü Onayla</span><span class="en">Approve All</span>
+          </button>
+          <button onclick="bulkAction('reject')"
+            style="padding:6px 14px;background:var(--red);color:white;border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer">
+            ✕ <span class="tr">Tümünü Reddet</span><span class="en">Reject All</span>
+          </button>
+          <button onclick="clearSelection()"
+            style="padding:6px 12px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:7px;font-size:12px;cursor:pointer;margin-left:auto">
+            <span class="tr">Seçimi Kaldır</span><span class="en">Clear Selection</span>
+          </button>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th><span class="tr">BAŞLIK</span><span class="en">TITLE</span></th>
+              <th><span class="tr">YÜKLEYEN</span><span class="en">UPLOADER</span></th>
+              <th><span class="tr">DERS</span><span class="en">COURSE</span></th>
+              <th><span class="tr">BOYUT</span><span class="en">SIZE</span></th>
+              <th><span class="tr">FİYAT</span><span class="en">PRICE</span></th>
+              <th><span class="tr">TARİH</span><span class="en">DATE</span></th>
+              <th><span class="tr">İŞLEM</span><span class="en">ACTION</span></th>
+              <th style="width:40px"><input type="checkbox" id="select-all" onclick="toggleSelectAll(this)"
+                  style="cursor:pointer;width:15px;height:15px"></th>
+            </tr>
+          </thead>
+          <tbody id="approvals-tbody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ONAY GEÇMİŞİ -->
+    <div class="admin-page" id="page-history">
+      <div class="admin-topbar">
+        <div>
+          <div class="page-title">📁 <span class="tr">Onay Geçmişi</span><span class="en">Approval History</span></div>
+          <div class="page-sub">
+            <span class="tr">Onaylanan ve reddedilen notlar</span>
+            <span class="en">Approved and rejected notes</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="font-size:12px;color:var(--muted)">
+            <span class="tr">Toplam:</span><span class="en">Total:</span>
+            <strong id="history-count">0</strong>
+          </span>
+        </div>
+      </div>
+      <div class="panel">
+        <div style="display:flex;gap:8px;margin-bottom:16px;align-items:center">
+          <button class="history-filter-btn active" onclick="filterHistory('all',this)">
+            <span class="tr">Tümü</span><span class="en">All</span>
+          </button>
+          <button class="history-filter-btn" onclick="filterHistory('approved',this)">
+            &#9989; <span class="tr">Onaylananlar</span><span class="en">Approved</span>
+            <span id="approved-count"
+              style="margin-left:4px;background:#dcfce7;color:#15803d;padding:1px 6px;border-radius:10px;font-size:10px;font-weight:700">0</span>
+          </button>
+          <button class="history-filter-btn" onclick="filterHistory('rejected',this)">
+            &#10060; <span class="tr">Reddedilenler</span><span class="en">Rejected</span>
+            <span id="rejected-count"
+              style="margin-left:4px;background:#fee2e2;color:#991b1b;padding:1px 6px;border-radius:10px;font-size:10px;font-weight:700">0</span>
+          </button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th><span class="tr">NOT BAŞLIĞI</span><span class="en">NOTE TITLE</span></th>
+              <th><span class="tr">YÜKLEYEN / DERS</span><span class="en">UPLOADER / COURSE</span></th>
+              <th><span class="tr">TARİH</span><span class="en">DATE</span></th>
+              <th><span class="tr">DURUM</span><span class="en">STATUS</span></th>
+              <th><span class="tr">RED SEBEBİ</span><span class="en">REJECT REASON</span></th>
+              <th><span class="tr">İŞLEM YAPAN</span><span class="en">HANDLED BY</span></th>
+              <th><span class="tr">GERİ AL</span><span class="en">UNDO</span></th>
+              <th><span class="tr">DEĞERLENDİRME</span><span class="en">REVIEWS</span></th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+        <div id="history-empty" style="text-align:center;padding:40px;color:var(--muted);font-size:13px">
+          <div style="font-size:32px;margin-bottom:8px">&#128141;</div>
+          <span class="tr">Henüz işlem yapılmış not yok.</span>
+          <span class="en">No processed notes yet.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KULLANICILAR -->
+    <div class="admin-page" id="page-users">
+      <div class="admin-topbar">
+        <div>
+          <div class="page-title">&#128101; <span class="tr">Kullanıcılar</span><span class="en">Users</span></div>
+          <div class="page-sub"><span class="tr">Tüm kayıtlı kullanıcılar</span><span class="en">All registered
+              users</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="search-bar">
+          <input class="search-input" placeholder="Kullanıcı ara..." data-tr="Kullanıcı ara..."
+            data-en="Search users...">
+          <select id="kullanici-rol-filtre" class="filter-select">
+            <option value="" data-tr="Tüm Roller" data-en="All Roles">Tüm Roller</option>
+            <option value="student" data-tr="Öğrenci" data-en="Student">Öğrenci</option>
+            <option value="instructor" data-tr="Eğitmen" data-en="Instructor">Eğitmen</option>
+            <option value="admin" data-tr="Yönetici" data-en="Admin">Yönetici</option>
+          </select>
+          <select id="kullanici-durum-filtre" class="filter-select">
+            <option value="" data-tr="Tüm Durumlar" data-en="All Statuses">Tüm Durumlar</option>
+            <option value="aktif" data-tr="Aktif" data-en="Active">Aktif</option>
+            <option value="pasif" data-tr="Pasif" data-en="Passive">Pasif</option>
+            <option value="banli" data-tr="Banlı" data-en="Banned">Banlı</option>
+          </select>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th><span class="tr">KULLANICI</span><span class="en">USER</span></th>
+              <th>E-POSTA</th>
+              <th><span class="tr">ROL</span><span class="en">ROLE</span></th>
+              <th><span class="tr">BÖLÜM</span><span class="en">DEPT</span></th>
+              <th><span class="tr">KAYIT</span><span class="en">JOINED</span></th>
+              <th><span class="tr">DURUM</span><span class="en">STATUS</span></th>
+              <th><span class="tr">MESAJ</span><span class="en">MESSAGE</span></th>
+              <th><span class="tr">İŞLEM</span><span class="en">ACTION</span></th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ŞIKAYETLER -->
+    <div class="admin-page" id="page-complaints">
+      <div class="admin-topbar">
+        <div>
+          <div class="page-title">&#128681; <span class="tr">Şikayetler</span><span class="en">Complaints</span></div>
+          <div class="page-sub"><span class="tr">Açık şikayetler ve ihlal bildirimleri</span><span class="en">Open
+              complaints and violation reports</span></div>
+        </div>
+      </div>
+
+      <div class="filter-pills" style="margin-bottom:14px">
+        <div class="pill active" onclick="sikayetSekme('hepsi',this)">
+          <span class="tr">Tümü</span><span class="en">All</span>
+          <span class="notlarim-sayi-pill" id="sc-hepsi">0</span>
+        </div>
+        <div class="pill" onclick="sikayetSekme('bekliyor',this)">
+          <span class="tr">Bekliyor</span><span class="en">Pending</span>
+          <span class="notlarim-sayi-pill turuncu" id="sc-bekliyor">0</span>
+        </div>
+        <div class="pill" onclick="sikayetSekme('tamamlandi',this)">
+          <span class="tr">Tamamlandı</span><span class="en">Done</span>
+          <span class="notlarim-sayi-pill yesil" id="sc-tamamlandi">0</span>
+        </div>
+        <div class="pill" onclick="sikayetSekme('atlandi',this)">
+          <span class="tr">Atlandı</span><span class="en">Skipped</span>
+          <span class="notlarim-sayi-pill" id="sc-atlandi">0</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th><span class="tr">KATEGORİ</span><span class="en">CATEGORY</span></th>
+              <th><span class="tr">AÇIKLAMA</span><span class="en">DESCRIPTION</span></th>
+              <th><span class="tr">BİLDİREN</span><span class="en">REPORTER</span></th>
+              <th><span class="tr">TARİH</span><span class="en">DATE</span></th>
+              <th><span class="tr">DURUM</span><span class="en">STATUS</span></th>
+              <th><span class="tr">İŞLEM</span><span class="en">ACTION</span></th>
+            </tr>
+          </thead>
+          <tbody id="complaints-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- GELİR RAPORU -->
+    <div class="admin-page" id="page-revenue">
+      <div class="admin-topbar">
+        <div>
+          <div class="page-title">&#128176; <span class="tr">Gelir Raporu</span><span class="en">Revenue Report</span>
+          </div>
+          <div class="page-sub"><span class="tr">Mayıs 2026</span><span class="en">May 2026</span></div>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-icon green">&#128200;</div>
+          <div>
+            <div class="stat-val">₺8.420</div>
+            <div class="stat-label"><span class="tr">Bu Ay Toplam</span><span class="en">This Month Total</span></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue">&#9854;</div>
+          <div>
+            <div class="stat-val">₺5.840</div>
+            <div class="stat-label"><span class="tr">Abonelik Geliri</span><span class="en">Subscription Revenue</span>
+            </div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber">&#128722;</div>
+          <div>
+            <div class="stat-val">₺2.580</div>
+            <div class="stat-label"><span class="tr">Tek Seferlik</span><span class="en">One-time Purchases</span></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">&#128101;</div>
+          <div>
+            <div class="stat-val">119</div>
+            <div class="stat-label"><span class="tr">Aktif Abone</span><span class="en">Active Subscribers</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title" style="margin-bottom:14px">&#128203; <span class="tr">Son İşlemler</span><span
+            class="en">Recent Transactions</span></div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th><span class="tr">KULLANICI</span><span class="en">USER</span></th>
+              <th><span class="tr">TİP</span><span class="en">TYPE</span></th>
+              <th><span class="tr">PLAN / ÜRÜN</span><span class="en">PLAN / PRODUCT</span></th>
+              <th><span class="tr">TUTAR</span><span class="en">AMOUNT</span></th>
+              <th><span class="tr">TARİH</span><span class="en">DATE</span></th>
+              <th><span class="tr">DURUM</span><span class="en">STATUS</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sude K.</td>
+              <td><span class="badge badge-active"><span class="tr">Abonelik</span><span
+                    class="en">Subscription</span></span></td>
+              <td>Pro Plan</td>
+              <td><strong>₺49</strong></td>
+              <td>18.05.2026</td>
+              <td><span class="badge badge-active"><span class="tr">Başarılı</span><span
+                    class="en">Success</span></span></td>
+            </tr>
+            <tr>
+              <td>Emirhan K.</td>
+              <td><span class="badge badge-pending"><span class="tr">Satın Al</span><span
+                    class="en">Purchase</span></span></td>
+              <td><span class="tr">Makine Öğrenmesi Notları</span><span class="en">ML Notes</span></td>
+              <td><strong>₺29</strong></td>
+              <td>17.05.2026</td>
+              <td><span class="badge badge-active"><span class="tr">Başarılı</span><span
+                    class="en">Success</span></span></td>
+            </tr>
+            <tr>
+              <td>Bora S.</td>
+              <td><span class="badge badge-active"><span class="tr">Abonelik</span><span
+                    class="en">Subscription</span></span></td>
+              <td>Pro Plan</td>
+              <td><strong>₺49</strong></td>
+              <td>16.05.2026</td>
+              <td><span class="badge badge-active"><span class="tr">Başarılı</span><span
+                    class="en">Success</span></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- AYARLAR -->
+    <div class="admin-page" id="page-settings">
+      <div class="admin-topbar">
+        <div>
+          <div class="page-title">&#9881;&#65039; <span class="tr">Ayarlar</span><span class="en">Settings</span></div>
+          <div class="page-sub"><span class="tr">Platform yapılandırması</span><span class="en">Platform
+              configuration</span></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="panel">
+          <div class="panel-title" style="margin-bottom:14px">&#128274; <span class="tr">E-posta Kısıtlaması</span><span
+              class="en">Email Restriction</span></div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:10px">
+            <span class="tr">Kayıt için izin verilen e-posta uzantıları</span>
+            <span class="en">Allowed email domains for registration</span>
+          </div>
+          <div
+            style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);border-radius:8px;border:1px solid var(--border)">
+            <span style="font-size:13px;font-weight:600">@atilim.edu.tr</span>
+            <span class="badge badge-active" style="margin-left:auto"><span class="tr">Aktif</span><span
+                class="en">Active</span></span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title" style="margin-bottom:14px">&#128226; <span class="tr">Bildirim Ayarları</span><span
+              class="en">Notification Settings</span></div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span><span class="tr">Onay maili</span><span class="en">Approval email</span></span>
+              <span class="badge badge-active">ON</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span><span class="tr">Randevu hatırlatıcı</span><span class="en">Appointment reminder</span></span>
+              <span class="badge badge-active">ON</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span><span class="tr">Şikayet bildirimi</span><span class="en">Complaint notification</span></span>
+              <span class="badge badge-active">ON</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ONAY MODAL -->
+  <div class="modal-overlay" id="confirm-modal" onclick="if(event.target===this) closeConfirmModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div id="confirm-icon" style="font-size:40px;margin-bottom:10px">?</div>
+      <h2 id="confirm-title" style="font-weight:800;font-size:16px;margin-bottom:8px"></h2>
+      <p id="confirm-desc" style="margin:12px 0;color:var(--muted);font-size:13px;line-height:1.5"></p>
+      <div id="reject-note-wrap" style="display:none;margin-top:8px">
+        <label
+          style="font-size:11px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px">
+          <span class="tr">Red Açıklaması (isteğe bağlı)</span>
+          <span class="en">Rejection Reason (optional)</span>
+        </label>
+        <textarea id="reject-note-input" rows="3"
+          style="width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;background:var(--gray);color:var(--text);font-size:13px;font-family:inherit;resize:none;outline:none;box-sizing:border-box"
+          placeholder="Örn: Yetersiz içerik..." data-tr="Örn: Yetersiz içerik..."
+          data-en="E.g.: Insufficient content..."></textarea>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button onclick="closeConfirmModal()"
+          style="flex:1;padding:10px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;font-weight:600;font-size:13px;color:var(--text)">
+          <span class="tr">İptal</span><span class="en">Cancel</span>
+        </button>
+        <button id="confirm-yes-btn"
+          style="flex:1;padding:10px;border-radius:8px;border:none;color:#fff;cursor:pointer;font-weight:700;font-size:13px">
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- NOT ÖNİZLEME MODAL -->
+  <div class="modal-overlay" id="preview-modal" onclick="if(event.target===this) closePreview()">
+    <div class="modal-box" onclick="event.stopPropagation()" style="max-width:820px;width:90%">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div style="font-weight:800;font-size:17px">
+          👁 <span class="tr">Not Önizleme</span><span class="en">Note Preview</span>
+        </div>
+        <button onclick="closePreview()"
+          style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted)">&times;</button>
+      </div>
+
+      <div style="background:var(--gray);border-radius:10px;padding:18px;margin-bottom:14px">
+        <div style="font-weight:700;font-size:15px;margin-bottom:10px" id="pv-baslik"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">
+          <div><span style="color:var(--muted)"><span class="tr">Yükleyen:</span><span
+                class="en">Uploader:</span></span> <strong id="pv-yukleyen"></strong></div>
+          <div><span style="color:var(--muted)"><span class="tr">Ders:</span><span class="en">Course:</span></span>
+            <strong id="pv-ders"></strong></div>
+          <div><span style="color:var(--muted)"><span class="tr">Konu:</span><span class="en">Topic:</span></span>
+            <strong id="pv-konu"></strong></div>
+          <div><span style="color:var(--muted)"><span class="tr">Ücret:</span><span class="en">Price:</span></span>
+            <strong id="pv-fiyat"></strong></div>
+          <div><span style="color:var(--muted)"><span class="tr">Tarih:</span><span class="en">Date:</span></span>
+            <strong id="pv-tarih"></strong></div>
+        </div>
+      </div>
+
+      <div id="pv-aciklama-wrap" style="margin-bottom:14px;display:none">
+        <div
+          style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted);margin-bottom:4px">
+          <span class="tr">Açıklama</span><span class="en">Description</span>
+        </div>
+        <div id="pv-aciklama"
+          style="font-size:13px;line-height:1.5;padding:10px;background:var(--gray);border-radius:8px"></div>
+      </div>
+
+      <div id="pv-dosya-wrap"
+        style="background:var(--gray);border-radius:10px;padding:20px;text-align:center;margin-bottom:14px">
+        <div style="font-size:36px;margin-bottom:6px">📄</div>
+        <div style="font-size:13px;color:var(--muted)" id="pv-dosya-label">
+          <span class="tr">Dosya yüklendi</span><span class="en">File uploaded</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px">
+        <button onclick="closePreview()"
+          style="flex:1;padding:10px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;font-weight:600;font-size:13px;color:var(--text)">
+          <span class="tr">Kapat</span><span class="en">Close</span>
+        </button>
+        <button id="pv-approve-btn"
+          style="flex:1;padding:10px;border-radius:8px;border:none;background:#16a34a;color:#fff;cursor:pointer;font-weight:700;font-size:13px">
+          ✓ <span class="tr">Onayla</span><span class="en">Approve</span>
+        </button>
+        <button id="pv-reject-btn"
+          style="flex:1;padding:10px;border-radius:8px;border:none;background:#c8102e;color:#fff;cursor:pointer;font-weight:700;font-size:13px">
+          ✕ <span class="tr">Reddet</span><span class="en">Reject</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/shared.js"></script>
+  <script src="../js/admin.js"></script>
+  <script>
+    // ─── Hamburger / Sidebar Toggle (≤768px) ───────────────────
+    // shared.js'deki toggleSidebar id="sidebar" ve id="overlay" bekliyor.
+    // Admin sidebar'ı id="sidebar" olarak işaretlendi.
+
+    function toggleSidebar() {
+      var sb = document.getElementById('sidebar');
+      var ov = document.getElementById('overlay');
+      var hb = document.getElementById('hbg');
+      if (sb) sb.classList.toggle('open');
+      if (ov) ov.classList.toggle('show');
+      if (hb) hb.classList.toggle('open');
+    }
+
+    function closeSidebar() {
+      var sb = document.getElementById('sidebar');
+      var ov = document.getElementById('overlay');
+      var hb = document.getElementById('hbg');
+      if (sb) sb.classList.remove('open');
+      if (ov) ov.classList.remove('show');
+      if (hb) hb.classList.remove('open');
+    }
+
+    // Masaüstünde sidebar her zaman açık olsun
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 768) closeSidebar();
+    });
+  </script>
+  <!-- Admin Mesaj Gönder Modal -->
+  <div id="admin-mesaj-gonder-modal" onclick="if(event.target===this)adminMesajGonderKapat()"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9999;align-items:center;justify-content:center">
+    <div onclick="event.stopPropagation()" style="background:var(--card);border-radius:14px;padding:24px;width:100%;max-width:420px;box-shadow:0 8px 32px rgba(0,0,0,0.18)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div style="font-weight:800;font-size:15px">✉️ <span class="tr">Mesaj Gönder</span><span class="en">Send Message</span></div>
+        <button onclick="adminMesajGonderKapat()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)">✕</button>
+      </div>
+      <div id="admin-mesaj-gonder-baslik" style="font-size:13px;color:var(--muted);margin-bottom:10px"></div>
+      <textarea id="admin-mesaj-gonder-textarea" rows="4"
+        style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--gray);color:var(--text);font-size:13px;font-family:inherit;resize:vertical;outline:none;box-sizing:border-box;line-height:1.5"
+        data-tr="Mesajınızı yazın..." data-en="Write your message..."
+        placeholder="Mesajınızı yazın..."
+        onkeydown="if(event.key==='Enter'&&event.ctrlKey)adminMesajGonderTamamla()"></textarea>
+      <div id="admin-mesaj-gonder-hata" style="display:none;color:var(--red);font-size:12px;margin-top:6px"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px">
+        <button onclick="adminMesajGonderKapat()"
+          style="padding:9px 18px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:var(--text)">
+          <span class="tr">Vazgeç</span><span class="en">Cancel</span>
+        </button>
+        <button id="admin-mesaj-gonder-btn" onclick="adminMesajGonderTamamla()"
+          style="padding:9px 18px;border-radius:8px;border:none;background:var(--blue);color:#fff;cursor:pointer;font-size:13px;font-weight:700">
+          <span class="tr">Gönder</span><span class="en">Send</span>
+        </button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px;text-align:right">
+        <span class="tr">Ctrl+Enter ile de gönderebilirsiniz</span><span class="en">You can also send with Ctrl+Enter</span>
+      </div>
+    </div>
+  </div>
+
+</body>
+
+</html>

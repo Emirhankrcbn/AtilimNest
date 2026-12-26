@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AtılımNest — Eğitmen Paneli</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/egitmen.css">
+  
+  <style>
+    /* ── SEKME (TAB) GİZLEME CSS'İ ── */
+    .page { display: none; }
+    .page.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── DERSLERİM: ÜST YERLEŞİM (SOL TAKVİM - SAĞ TABLO) ── */
+    .top-layout { display: flex; gap: 24px; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; }
+    
+    .cal-container { flex: 0 0 320px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .cal-header { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 16px; align-items: center; font-size: 15px;}
+    .cal-header button { border: none; background: none; font-size: 20px; color: var(--muted); cursor: pointer; padding: 0 5px; }
+    .cal-header button:hover { color: var(--blue); }
+    .cal-days-header { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 10px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 4px; }
+    .cal-day { padding: 10px 0; font-size: 13px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.2s; color: var(--text); }
+    .cal-day:hover { background: var(--border); }
+    .cal-day.active { background: var(--blue); color: white; }
+
+    .schedule-container { flex: 1; min-width: 500px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; }
+    .schedule-header { padding: 18px 24px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; background: var(--card); }
+    .timetable-wrapper { overflow-x: auto; }
+    .timetable { width: 100%; border-collapse: collapse; text-align: center; font-size: 12px; }
+    .timetable th, .timetable td { border: 1px solid var(--border); padding: 0; height: 50px; }
+    .timetable th { background: var(--gray); color: var(--muted); font-weight: 700; padding: 12px; }
+    .timetable .time-col { background: var(--gray); font-weight: 700; width: 110px; color: var(--muted); font-size: 11.5px; }
+    .timetable td:hover { background: var(--gray); cursor: pointer; }
+    .schedule-footer { padding: 16px 24px; text-align: right; border-top: 1px solid var(--border); background: var(--card); }
+
+    @media (max-width: 900px) {
+      .cal-container { flex: 1 1 100%; }
+      .schedule-container { flex: 1 1 100%; min-width: 0; }
+    }
+  </style>
+</head>
+
+<body class="lang-tr" data-page="dashboard">
+  <div class="app">
+
+    <div id="sidebar-root"></div>
+    <script src="../js/egitmen-sidebar.js"></script>
+
+    <div class="main">
+
+      <div class="page active" id="page-dashboard">
+        <div class="topbar">
+          <div class="page-title">
+            <span class="tr">Hoş Geldiniz, Eğitmen 👋</span>
+            <span class="en">Welcome, Instructor 👋</span>
+          </div>
+          <div class="page-sub">
+            <span class="tr">Bugün bekleyen <span id="pendingText">0</span> randevu talebiniz var.</span>
+            <span class="en">You have <span id="pendingTextEN">0</span> pending requests today.</span>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="stat-card" onclick="window.location.href='egitmen-randevular.html'" style="cursor:pointer;">
+            <div class="stat-icon" style="background:#fde8e8">📅</div>
+            <div class="stat-val" id="pendingCount">0</div>
+            <div class="stat-label"><span class="tr">Bekleyen Talep</span><span class="en">Pending Requests</span></div>
+          </div>
+          <div class="stat-card" onclick="window.location.href='egitmen-mesajlar.html'" style="cursor:pointer;">
+            <div class="stat-icon" style="background:#dbeafe">💬</div>
+            <div class="stat-val" id="yeni-mesajlar-sayisi">0</div>
+            <div class="stat-label"><span class="tr">Yeni Mesaj</span><span class="en">New Messages</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#dcfce7">📄</div>
+            <div class="stat-val">24</div>
+            <div class="stat-label"><span class="tr">Ders Notu</span><span class="en">Course Notes</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#fef3c7">⭐</div>
+            <div class="stat-val">4.8</div>
+            <div class="stat-label"><span class="tr">Ortalama Puan</span><span class="en">Avg. Rating</span></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:stretch">
+
+          <!-- Sol: Son Randevu Talepleri — sağ sütunla aynı boy -->
+          <div class="card" style="display:flex;flex-direction:column">
+            <div class="card-title">
+              📅 <span class="tr">Son Randevu Talepleri</span><span class="en">Recent Appointment Requests</span>
+            </div>
+            <div class="req-table-wrap" style="flex:1">
+              <table class="req-table" style="width:100%;text-align:left;border-collapse:collapse">
+                <thead>
+                  <tr style="border-bottom:2px solid var(--border)">
+                    <th style="padding:10px"><span class="tr">ÖĞRENCİ</span><span class="en">STUDENT</span></th>
+                    <th style="padding:10px"><span class="tr">KONU</span><span class="en">TOPIC</span></th>
+                    <th style="padding:10px"><span class="tr">ZAMAN</span><span class="en">TIME</span></th>
+                    <th style="padding:10px;text-align:center"><span class="tr">İŞLEM</span><span class="en">ACTION</span></th>
+                  </tr>
+                </thead>
+                <tbody id="req-tbody-dash">
+                  <tr><td colspan="4" style="text-align:center;padding:20px;color:var(--muted)">Yükleniyor...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="text-align:center;margin-top:16px">
+              <button class="btn-outline" style="font-size:12px;padding:7px 16px" onclick="window.location.href='egitmen-randevular.html'">
+                <span class="tr">Tümünü Yönet</span><span class="en">Manage All</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sağ: Takvim + Ofis Saatleri dikey stack -->
+          <div style="display:flex;flex-direction:column;gap:16px">
+
+            <!-- Takvim -->
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                <button onclick="ayGeri()" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--muted)">&#8249;</button>
+                <div style="font-weight:700;font-size:13px">
+                  <span id="cal-month-tr" class="tr"></span><span id="cal-month-en" class="en"></span>
+                </div>
+                <button onclick="ayIleri()" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--muted)">&#8250;</button>
+              </div>
+              <div class="cal-grid" style="margin-bottom:5px">
+                <div class="cal-header-day"><span class="tr">Pt</span><span class="en">Mo</span></div>
+                <div class="cal-header-day"><span class="tr">Sa</span><span class="en">Tu</span></div>
+                <div class="cal-header-day"><span class="tr">Ça</span><span class="en">We</span></div>
+                <div class="cal-header-day"><span class="tr">Pe</span><span class="en">Th</span></div>
+                <div class="cal-header-day"><span class="tr">Cu</span><span class="en">Fr</span></div>
+                <div class="cal-header-day"><span class="tr">Ct</span><span class="en">Sa</span></div>
+                <div class="cal-header-day"><span class="tr">Pz</span><span class="en">Su</span></div>
+              </div>
+              <div class="cal-grid" id="dinamik-takvim-gunleri"></div>
+            </div>
+
+            <!-- Ofis Saatleri — buton hep altta -->
+            <div class="card" style="display:flex;flex-direction:column;flex:1">
+              <div class="card-title">🕒 <span class="tr">Ofis Saatleri</span><span class="en">Office Hours</span></div>
+              <div id="ofis-display" style="flex:1;display:flex;flex-direction:column;gap:0;min-height:20px;margin-bottom:14px"></div>
+              <button class="btn-full" onclick="ofisModalAc()">⚙️ <span class="tr">Ofis Saati Düzenle</span><span class="en">Manage Office Hours</span></button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+
+    </div></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/shared.js"></script>
+  <script src="../js/egitmen.js"></script>
+<div class="modal-overlay" id="ofis-modal" onclick="if(event.target===this) ofisModalKapat()">
+    <div class="modal-box" style="max-width:480px;width:100%;padding:24px" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h2 style="font-weight:800;font-size:16px;margin:0">
+          🕒 <span class="tr">Ofis Saati Düzenle</span><span class="en">Manage Office Hours</span>
+        </h2>
+        <button onclick="ofisModalKapat()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)">✕</button>
+      </div>
+
+      <!-- Sekmeler -->
+      <div class="buddy-tabs" style="margin-bottom:16px">
+        <button class="buddy-tab aktif" id="ofis-tab-1" onclick="ofisSekmeDegistir(1)">
+          📋 <span class="tr">Mevcut Saatler</span><span class="en">Current Hours</span>
+        </button>
+        <button class="buddy-tab" id="ofis-tab-2" onclick="ofisSekmeDegistir(2)">
+          ➕ <span class="tr">Yeni Ekle</span><span class="en">Add New</span>
+        </button>
+      </div>
+      <!-- Sekme 1: Mevcut saatler -->
+      <div id="ofis-sekme-1">
+        <div id="ofis-liste" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto"></div>
+        <div id="ofis-bos" style="display:none;text-align:center;padding:32px;color:var(--muted);font-size:13px">
+          <div style="font-size:28px;margin-bottom:8px">📭</div>
+          <span class="tr">Henüz ofis saati eklenmedi.</span>
+          <span class="en">No office hours added yet.</span>
+        </div>
+      </div>
+
+      <!-- Sekme 2: Yeni ekle -->
+      <div id="ofis-sekme-2" style="display:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+          <div>
+            <label style="font-size:11px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px">
+              <span class="tr">Gün</span><span class="en">Day</span>
+            </label>
+            <select id="ofis-gun" class="field-input" style="width:100%">
+              <option value="Pazartesi">Pazartesi / Monday</option>
+              <option value="Salı">Salı / Tuesday</option>
+              <option value="Çarşamba" selected>Çarşamba / Wednesday</option>
+              <option value="Perşembe">Perşembe / Thursday</option>
+              <option value="Cuma">Cuma / Friday</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;align-items:flex-end">
+            <div style="flex:1">
+              <label style="font-size:11px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px">
+                <span class="tr">Başlangıç</span><span class="en">Start</span>
+              </label>
+              <select id="ofis-baslangic" class="field-input" style="width:100%">
+<option value="08:00">08:00</option>
+<option value="08:30">08:30</option>
+<option value="09:00">09:00</option>
+<option value="09:30">09:30</option>
+<option value="10:00">10:00</option>
+<option value="10:30">10:30</option>
+<option value="11:00">11:00</option>
+<option value="11:30" selected>11:30</option>
+<option value="12:00">12:00</option>
+<option value="12:30">12:30</option>
+<option value="13:00">13:00</option>
+<option value="13:30">13:30</option>
+<option value="14:00">14:00</option>
+<option value="14:30">14:30</option>
+<option value="15:00">15:00</option>
+<option value="15:30">15:30</option>
+<option value="16:00">16:00</option>
+<option value="16:30">16:30</option>
+<option value="17:00">17:00</option>
+<option value="17:30">17:30</option>
+<option value="18:00">18:00</option>
+<option value="18:30">18:30</option>
+<option value="19:00">19:00</option>
+<option value="19:30">19:30</option>
+<option value="20:00">20:00</option>
+<option value="20:30">20:30</option>
+</select>
+            </div>
+            <div style="flex:1">
+              <label style="font-size:11px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px">
+                <span class="tr">Bitiş</span><span class="en">End</span>
+              </label>
+              <select id="ofis-bitis" class="field-input" style="width:100%">
+<option value="08:00">08:00</option>
+<option value="08:30">08:30</option>
+<option value="09:00">09:00</option>
+<option value="09:30">09:30</option>
+<option value="10:00">10:00</option>
+<option value="10:30">10:30</option>
+<option value="11:00">11:00</option>
+<option value="11:30">11:30</option>
+<option value="12:00">12:00</option>
+<option value="12:30">12:30</option>
+<option value="13:00">13:00</option>
+<option value="13:30">13:30</option>
+<option value="14:00">14:00</option>
+<option value="14:30">14:30</option>
+<option value="15:00">15:00</option>
+<option value="15:30">15:30</option>
+<option value="16:00">16:00</option>
+<option value="16:30">16:30</option>
+<option value="17:00">17:00</option>
+<option value="17:30">17:30</option>
+<option value="18:00">18:00</option>
+<option value="18:30">18:30</option>
+<option value="19:00">19:00</option>
+<option value="19:30">19:30</option>
+<option value="20:00">20:00</option>
+<option value="20:30">20:30</option>
+</select>
+            </div>
+          </div>
+        </div>
+</body>
+</html>

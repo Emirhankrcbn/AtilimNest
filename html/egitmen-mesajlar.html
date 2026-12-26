@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>AtılımNest — Eğitmen Mesajlar</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/egitmen.css"> <link rel="stylesheet" href="../css/messages.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css"/>
+</head>
+<body data-page="messages">
+  
+  <div id="sidebar-root"></div>
+
+  <div class="msg-page" id="msgPage">
+
+    <div class="msg-sol" id="msgSol">
+
+      <div class="msg-sol-baslik">
+        <span class="tr">Öğrenciler / Sohbetler</span><span class="en">Chats</span>
+      </div>
+
+      <div class="msg-arama-wrap">
+        <span class="msg-arama-ikon">🔍</span>
+        <input
+          id="msgArama"
+          class="msg-arama-input"
+          type="text"
+          data-tr="Kişi ara..."
+          data-en="Search people..."
+          placeholder="Kişi ara..."
+          oninput="aramaFiltrele(this.value)"
+        >
+      </div>
+
+      <div class="msg-kisi-liste" id="kisiListe">
+        <div class="msg-yukleniyor" id="msgYukleniyor">
+          <span class="tr">Yükleniyor...</span><span class="en">Loading...</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="msg-sag" id="msgSag">
+
+      <div class="msg-bos" id="msgBos">
+        <div class="msg-bos-ikon">
+          <svg width="52" height="52" viewBox="0 0 28 28" fill="none">
+            <rect width="28" height="28" rx="8" fill="#003087"/>
+            <rect x="5" y="5" width="8" height="10" rx="2" fill="white"/>
+            <rect x="15" y="5" width="8" height="6" rx="2" fill="#C8102E"/>
+            <rect x="15" y="13" width="8" height="10" rx="2" fill="white" fill-opacity="0.6"/>
+            <rect x="5" y="17" width="8" height="6" rx="2" fill="white" fill-opacity="0.4"/>
+          </svg>
+        </div>
+        <div class="msg-bos-ad">Atılım<span>Nest</span></div>
+        <div class="msg-bos-yazi">
+          <span class="tr">Bir sohbet seçerek mesajlaşmaya başlayın</span>
+          <span class="en">Select a conversation to start messaging</span>
+        </div>
+      </div>
+
+      <div class="msg-sohbet" id="msgSohbet">
+        <div class="msg-header">
+          <button class="msg-geri-btn" id="geriBtn">‹</button>
+          <div class="msg-avatar mavi" id="aktifAvatar">?</div>
+          <div style="flex:1;min-width:0">
+            <div class="msg-header-isim" id="aktifIsim"></div>
+            <div class="msg-header-durum">
+              <span id="aktifNokta"></span>
+              <span id="aktifDurum"></span>
+            </div>
+          </div>
+          <div class="msg-header-aksiyon">
+            <button class="ek-btn">🔍</button>
+            <button class="ek-btn">📞</button>
+          </div>
+        </div>
+
+        <div class="msg-alan" id="mesajKutusu"></div>
+
+        <div class="msg-emoji-picker" id="emojiPicker">
+          <span onclick="insertEmoji('😊')">😊</span>
+          <span onclick="insertEmoji('😂')">😂</span>
+          <span onclick="insertEmoji('👍')">👍</span>
+          <span onclick="insertEmoji('🙏')">🙏</span>
+          <span onclick="insertEmoji('❤️')">❤️</span>
+          <span onclick="insertEmoji('🔥')">🔥</span>
+          <span onclick="insertEmoji('😅')">😅</span>
+          <span onclick="insertEmoji('✅')">✅</span>
+          <span onclick="insertEmoji('🎉')">🎉</span>
+          <span onclick="insertEmoji('🤖')">🤖</span>
+          <span onclick="insertEmoji('📚')">📚</span>
+        </div>
+
+        <div class="msg-dosya-onizleme" id="dosyaOnizleme">
+          <div class="ic">
+            <span style="font-size:20px" id="dosyaOnizlemeIcon">📄</span>
+            <div style="flex:1;overflow:hidden">
+              <div style="font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="dosyaOnizlemeIsim"></div>
+              <div style="font-size:11px;color:var(--muted)" id="dosyaOnizlemeBoyut"></div>
+            </div>
+            <button onclick="dosyaIptal()" style="background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer">✕</button>
+          </div>
+        </div>
+
+        <div class="msg-yazma">
+          <input type="file" id="dosyaInput" style="display:none" onchange="dosyaSec(this)" />
+          <button class="ek-btn" onclick="document.getElementById('dosyaInput').click()">📎</button>
+          <button class="ek-btn" onclick="toggleEmoji()">😊</button>
+          <input type="text" id="mesajInput"
+            data-tr="Mesaj yaz..." data-en="Type a message..."
+            placeholder="Mesaj yaz..."
+          />
+          <button class="msg-gonder-btn" onclick="mesajGonder()">➤</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/shared.js"></script>
+  
+  <script src="../js/egitmen-sidebar.js"></script>
+  
+  <script src="../js/messages.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
+</body>
+</html>

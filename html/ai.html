@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>AtılımNest — AI Özet</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/ai.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css"/>
+</head>
+<body data-page="ai">
+  <div id="sidebar-root"></div>
+
+  <div class="main">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div>
+        <div class="page-title">
+          🤖 <span class="tr">AI Özet</span><span class="en">AI Summary</span>
+        </div>
+        <div class="page-sub">
+          <span class="tr">Notunu yükle, Claude AI ile analiz et</span>
+          <span class="en">Upload your note and analyze with Claude AI</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEKME NAVİGASYON — buddy tarzı -->
+    <div class="buddy-tabs">
+      <button class="buddy-tab aktif" onclick="aiSekmeGec(this,'analiz')">
+        🤖 <span class="tr">Analiz Et</span><span class="en">Analyze</span>
+      </button>
+      <button class="buddy-tab" onclick="aiSekmeGec(this,'ozetlerim'); _ozetlerimYukle()">
+        🗂 <span class="tr">Özetlerim</span><span class="en">My Summaries</span>
+        <span class="buddy-tab-sayi" id="ozet-sayi" style="display:none">0</span>
+      </button>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         SEKMESİ: ANALİZ ET
+    ═══════════════════════════════════════ -->
+    <div id="sekme-analiz">
+
+
+
+      <div class="two-col">
+        <!-- SOL: Dosya Yükleme + Sonuç -->
+        <div style="display:flex;flex-direction:column;gap:16px">
+
+          <!-- DOSYA YÜKLE KARTI -->
+          <div class="card">
+            <div style="font-weight:700;font-size:15px;margin-bottom:14px">
+              📁 <span class="tr">Dosya Yükle</span><span class="en">Upload File</span>
+            </div>
+            <div class="upload-drop-zone" id="dropZone"
+              ondragover="handleDragOver(event)"
+              ondragleave="handleDragLeave(event)"
+              ondrop="handleDrop(event)">
+              <input type="file" id="fileInput" accept=".pdf,.txt,.md,.ppt,.pptx,.doc,.docx,.jpg,.jpeg,.png,.gif,.webp" multiple onchange="handleFiles(this.files)">
+              <div style="font-size:32px;margin-bottom:10px">📄</div>
+              <div style="font-weight:700;font-size:14px;margin-bottom:6px">
+                <span class="tr">Dosya yükle veya sürükle</span>
+                <span class="en">Upload or drag & drop file</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:4px">PDF · DOC · DOCX · PPT · PPTX · TXT · JPG · PNG</div>
+              <div style="font-size:11px;color:var(--muted);opacity:0.75">
+                <span class="tr">maks. 50 MB</span><span class="en">max. 50 MB</span>
+              </div>
+            </div>
+            <div id="fileList" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"></div>
+            <button id="analyzeBtn" class="btn-primary" onclick="analyzeFiles()"
+              style="width:100%;padding:12px;margin-top:12px;font-size:14px;display:none">
+              🤖 <span class="tr">Claude ile Analiz Et</span><span class="en">Analyze with Claude</span>
+            </button>
+          </div>
+
+          <!-- SONUÇ KARTI -->
+          <div class="card" id="resultCard" style="display:none">
+            <div style="font-weight:700;font-size:15px;margin-bottom:14px">
+              📊 <span class="tr">Analiz Sonuçları</span><span class="en">Analysis Results</span>
+              <span id="resultFileName" style="font-size:12px;font-weight:400;color:var(--muted)"></span>
+            </div>
+            <div class="ai-tab-row">
+              <button class="ai-tab active" onclick="switchTab('summary',this)">📝 <span class="tr">Özet</span><span class="en">Summary</span></button>
+              <button class="ai-tab" onclick="switchTab('mcq',this)">❓ <span class="tr">Sorular</span><span class="en">Questions</span></button>
+              <button class="ai-tab" onclick="switchTab('terms',this)">🔑 <span class="tr">Terimler</span><span class="en">Key Terms</span></button>
+              <button class="ai-tab" onclick="switchTab('openq',this)">💡 <span class="tr">Açık Uçlu</span><span class="en">Open-Ended</span></button>
+              <button class="ai-tab" onclick="switchTab('study',this)">📖 <span class="tr">Çalışma</span><span class="en">Study</span></button>
+            </div>
+            <div id="tab-summary" class="ai-result-box"></div>
+            <div id="tab-mcq" style="display:none"></div>
+            <div id="tab-terms" class="ai-result-box" style="display:none"></div>
+            <div id="tab-openq" class="ai-result-box" style="display:none"></div>
+            <div id="tab-study" style="display:none"></div>
+            <div style="display:flex;gap:8px;margin-top:14px">
+              <button class="btn-primary" onclick="reanalyze()">🔄 <span class="tr">Yeniden Analiz Et</span><span class="en">Re-analyze</span></button>
+              <button class="btn-outline" onclick="copyResult()">📋 <span class="tr">Kopyala</span><span class="en">Copy</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SAĞ: Kalite + Nasıl Kullanılır + Son Analizler -->
+        <div style="display:flex;flex-direction:column;gap:14px">
+
+          <!-- Kalite Skoru -->
+          <div class="card" id="qualityCard">
+            <div style="font-weight:700;font-size:14px;margin-bottom:12px">
+              📊 <span class="tr">Kalite Skoru</span><span class="en">Quality Score</span>
+            </div>
+            <div style="text-align:center;margin-bottom:14px">
+              <div style="font-size:42px;font-weight:800;color:var(--blue)" id="scoreVal">—</div>
+              <div style="font-size:12px;color:var(--muted)">/ 100</div>
+              <div class="progress-bar-wrap" style="margin:8px 0">
+                <div class="progress-bar-fill" id="scoreBar" style="width:0%"></div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <span style="font-size:13px;color:var(--muted)"><span class="tr">Açıklık</span><span class="en">Clarity</span></span>
+              <span style="font-size:13px;font-weight:700;color:var(--blue)" id="clarityVal">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <span style="font-size:13px;color:var(--muted)"><span class="tr">Eksiksizlik</span><span class="en">Completeness</span></span>
+              <span style="font-size:13px;font-weight:700;color:var(--blue)" id="completeVal">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between">
+              <span style="font-size:13px;color:var(--muted)"><span class="tr">Yapı</span><span class="en">Structure</span></span>
+              <span style="font-size:13px;font-weight:700;color:var(--blue)" id="structureVal">—</span>
+            </div>
+            <div style="margin-top:12px;padding:10px;background:var(--gray);border-radius:8px;font-size:12px;color:var(--muted)" id="scoreFeedback">
+              <span class="tr">Analiz yapıldıktan sonra kalite skoru burada görünür.</span>
+              <span class="en">Quality score will appear after analysis.</span>
+            </div>
+          </div>
+
+          <!-- Nasıl Kullanılır -->
+          <div class="card">
+            <div style="font-weight:700;font-size:14px;margin-bottom:12px">
+              💡 <span class="tr">Nasıl Kullanılır?</span><span class="en">How to Use?</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;gap:10px;align-items:flex-start">
+                <div style="background:var(--blue-light);color:var(--blue);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">1</div>
+                <div style="font-size:13px"><strong><span class="tr">Dosya Yükle</span><span class="en">Upload File</span></strong><br><span style="color:var(--muted);font-size:12px"><span class="tr">PDF, DOC, PPT, resim — sürükle bırak veya tıkla</span><span class="en">PDF, DOC, PPT, image — drag & drop or click</span></span></div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start">
+                <div style="background:var(--blue-light);color:var(--blue);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">2</div>
+                <div style="font-size:13px"><strong><span class="tr">Analiz Et Butonuna Bas</span><span class="en">Click Analyze</span></strong><br><span style="color:var(--muted);font-size:12px"><span class="tr">Claude AI notunu otomatik analiz eder</span><span class="en">Claude AI analyzes your note automatically</span></span></div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start">
+                <div style="background:var(--green-bg);color:var(--green);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">✓</div>
+                <div style="font-size:13px"><strong><span class="tr">Özet, Sorular, Terimler</span><span class="en">Summary, Questions, Terms</span></strong><br><span style="color:var(--muted);font-size:12px"><span class="tr">5 sekmede sonuçları gör ve kaydet</span><span class="en">View and save results in 5 tabs</span></span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Son Analizler (session içi) -->
+          <div class="card" id="recentCard">
+            <div style="font-weight:700;font-size:14px;margin-bottom:12px">
+              🕐 <span class="tr">Son Analizler</span><span class="en">Recent Analyses</span>
+            </div>
+            <div id="recentList" style="font-size:13px;color:var(--muted)">
+              <span class="tr">Henüz analiz yapılmadı.</span><span class="en">No analyses yet.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         SEKMESİ: ÖZETLERİM
+    ═══════════════════════════════════════ -->
+    <div id="sekme-ozetlerim" style="display:none">
+      <div id="tab-ozetlerim">
+        <div style="text-align:center;padding:48px 16px;color:var(--muted)">
+          <div style="font-size:13px"><span class="tr">Yükleniyor...</span><span class="en">Loading...</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="../js/shared.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/sidebar.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
+</body>
+</html>

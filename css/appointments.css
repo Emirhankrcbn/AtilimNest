@@ -1,0 +1,166 @@
+/* ═══════════════════════════════════════════════════════════════
+   AtılımNest — appointments.css
+   Kullanım: appointments.html (Randevu sayfası)
+
+   Not: filtre pilleri (.filter-pills / .pill / .notlarim-sayi-pill) → shared.css §15
+
+   Bölümler:
+     1. Ana İki Panelli Layout
+     2. Takvim
+     3. Slot Butonları & Satırları
+     4. Süre Butonları (modal)
+     5. Responsive
+   ═══════════════════════════════════════════════════════════════ */
+
+
+/* ─── 1. ANA İKİ PANELLİ LAYOUT ────────────────────────────── */
+.appt-main-container {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.appt-left-panel {
+  flex: 0 0 38%;
+  min-width: 0;
+  max-height: calc(100vh - 160px);
+  overflow-y: auto;
+}
+
+.hoca-listesi-ic {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: calc(100vh - 320px);
+  overflow-y: auto;
+}
+
+.appt-right-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Hoca listesi kartı hover efekti */
+.hoca-listesi-ic .kisi-karti {
+  border: 1.5px solid transparent;
+  border-radius: 9px;
+  transition: background 0.15s, transform 0.18s, box-shadow 0.18s, border-color 0.15s;
+}
+.hoca-listesi-ic .kisi-karti:hover {
+  transform: translateY(-1px);
+  background: rgba(74,144,217,0.10);
+  border-color: rgba(74,144,217,0.3);
+  box-shadow: 0 3px 10px rgba(10,31,68,0.08);
+}
+
+
+/* ─── 2. TAKVİM ─────────────────────────────────────────────── */
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 4px;
+  min-height: 42px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.cal-day:hover    { background: var(--gray); }
+.cal-day.has-slot { background: #eaf0ff; color: var(--blue); font-weight: 600; border-radius: 10px; }
+.cal-day.today    { background: var(--navy); color: #fff; font-weight: 700; border-radius: 10px; }
+.cal-day.empty    { cursor: default; }
+
+.dark .cal-day          { color: var(--text); background: transparent; }
+.dark .cal-day.has-slot { background: rgba(74,144,217,0.15); color: var(--mid); }
+.dark .cal-day.today    { background: var(--navy); color: #fff; }
+.dark .cal-day.empty    { background: transparent; }
+
+
+/* ─── 3. SLOT BUTONLARI & SATIRLARI ─────────────────────────── */
+.slot-btn {
+  padding: 6px 14px;
+  border-radius: 7px;
+  border: none;
+  background: #eaf0ff;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.slot-btn:hover  { background: var(--navy); color: #fff; }
+.slot-btn.booked { background: #fde8e8; color: var(--red); cursor: default; }
+
+.dark .slot-btn       { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+.dark .slot-btn:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+.appt-slot-row {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, transform 0.18s, box-shadow 0.18s;
+}
+.appt-slot-row:hover           { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(10,31,68,0.10); }
+.appt-slot-row.slot-hover      { background: var(--blue-light); border-color: var(--blue); }
+.appt-slot-row.slot-dolu       { background: var(--gray); border-color: var(--border); cursor: default; }
+.appt-slot-row.slot-dolu:hover { transform: none; box-shadow: none; }
+
+.dark .appt-slot-row           { background: var(--card); border-color: var(--border); }
+.dark .appt-slot-row.slot-hover { background: rgba(74,144,217,0.15); border-color: var(--blue); }
+
+.slot-hoca-isim       { color: var(--blue); }
+.dark .slot-hoca-isim { color: var(--mid); }
+
+
+/* ─── 4. SÜRE BUTONLARI (modal) ─────────────────────────────── */
+.sure-btn {
+  padding: 8px 6px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.sure-btn:hover { border-color: var(--blue); color: var(--blue); }
+.aktif-sure     { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+.dark .sure-btn   { background: var(--card); color: var(--muted); border-color: var(--border); }
+.dark .aktif-sure { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+
+/* ─── 5. RESPONSIVE ─────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .appt-main-container { gap: 10px; }
+  .appt-left-panel     { flex: 0 0 44%; }
+}
+
+@media (max-width: 768px) {
+  .appt-main-container { flex-direction: column; gap: 12px; }
+  .appt-left-panel     { flex: none; width: 100%; max-height: 240px; }
+  .hoca-listesi-ic     { max-height: 160px; }
+  .appt-right-panel    { flex: none; width: 100%; }
+  #calDayHeaders > div { font-size: 9px; }
+  .cal-day             { font-size: 11px; padding: 4px 2px; }
+}
+
+@media (max-width: 480px) {
+  .appt-left-panel     { max-height: 200px; }
+  .hoca-listesi-ic     { max-height: 130px; }
+  #calDayHeaders > div { font-size: 8px; }
+  .cal-day             { font-size: 10px; padding: 6px 2px; min-height: 34px; }
+}

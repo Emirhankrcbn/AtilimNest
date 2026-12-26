@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>AtılımNest — Randevu Geçmişi</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/egitmen.css">
+  <style>
+    /* Filtre butonları için ufak CSS takviyesi */
+    .history-filter-btn {
+      padding: 8px 16px; border: 1px solid var(--border); border-radius: 8px;
+      background: transparent; color: var(--muted); cursor: pointer;
+      font-weight: 600; font-size: 13px; transition: all 0.2s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .history-filter-btn:hover { background: var(--gray); }
+    .history-filter-btn.active { background: var(--blue); color: white; border-color: var(--blue); }
+    .history-filter-btn.active span[id^="count-"] { background: rgba(255,255,255,0.2) !important; color: white !important; }
+  </style>
+</head>
+<body data-page="history">
+
+  <div id="sidebar-root"></div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">📋 <span class="tr">Randevu Geçmişi</span><span class="en">Appointment History</span></div>
+      <div class="page-sub">
+        <span class="tr">Onaylanan ve reddedilen randevu talepleriniz.</span>
+        <span class="en">Your approved and rejected appointment requests.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      
+      <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
+        <button class="history-filter-btn active" id="btn-filter-all" onclick="filterHistory('all')">
+          <span class="tr">Tümü</span><span class="en">All</span>
+          <span id="count-all" style="background:var(--border); color:var(--text); padding:2px 6px; border-radius:10px; font-size:11px;">0</span>
+        </button>
+        <button class="history-filter-btn" id="btn-filter-approved" onclick="filterHistory('approved')">
+          ✅ <span class="tr">Onaylananlar</span><span class="en">Approved</span>
+          <span id="count-approved" style="background:#dcfce7; color:#15803d; padding:2px 6px; border-radius:10px; font-size:11px;">0</span>
+        </button>
+        <button class="history-filter-btn" id="btn-filter-rejected" onclick="filterHistory('rejected')">
+          ❌ <span class="tr">Reddedilenler</span><span class="en">Rejected</span>
+          <span id="count-rejected" style="background:#fee2e2; color:#991b1b; padding:2px 6px; border-radius:10px; font-size:11px;">0</span>
+        </button>
+      </div>
+
+      <div class="req-table-wrap">
+        <table class="req-table" style="width: 100%; text-align: left; border-collapse: collapse;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--border); padding-bottom: 10px;">
+              <th style="padding: 10px;"><span class="tr">ÖĞRENCİ</span><span class="en">STUDENT</span></th>
+              <th style="padding: 10px;"><span class="tr">DERS / KONU</span><span class="en">COURSE / TOPIC</span></th>
+              <th style="padding: 10px;"><span class="tr">ZAMAN / SÜRE</span><span class="en">TIME / DURATION</span></th>
+              <th style="padding: 10px;"><span class="tr">DURUM</span><span class="en">STATUS</span></th>
+              <th style="padding: 10px; text-align: center;"><span class="tr">İŞLEM</span><span class="en">ACTION</span></th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody">
+            <tr>
+              <td colspan="5" style="text-align: center; padding: 30px; color: var(--muted);">Yükleniyor...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/shared.js"></script>
+  <script src="../js/egitmen-sidebar.js"></script>
+  <script src="../js/egitmen-gecmis.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>AtılımNest — Çalışma Arkadaşı</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/buddies.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css"/>
+</head>
+<body data-page="buddies">
+
+  <div id="sidebar-root"></div>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title">
+          🤝 <span class="tr">Çalışma Arkadaşı</span><span class="en">Study Buddies</span>
+        </div>
+        <div class="page-sub">
+          <span class="tr">Akran eşleştirme ile birlikte öğren</span><span class="en">Learn together through peer matching</span>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="modalAc()">
+        + <span class="tr">İstek Oluştur</span><span class="en">Create Request</span>
+      </button>
+    </div>
+
+    <!-- SEKME NAVİGASYON -->
+    <div class="buddy-tabs">
+      <button class="buddy-tab aktif" onclick="sekmeGec(this,'eslesme')">
+        ✨ <span class="tr">Eşleşmeler</span><span class="en">Matches</span>
+        <span class="buddy-tab-sayi" id="eslesme-sayi">0</span>
+      </button>
+      <button class="buddy-tab" onclick="sekmeGec(this,'gelen')">
+        📬 <span class="tr">Gelen İstekler</span><span class="en">Incoming Requests</span>
+        <span class="buddy-tab-sayi bekleyen" id="gelen-sayi">0</span>
+      </button>
+      <button class="buddy-tab" onclick="sekmeGec(this,'eslesmelerim')">
+        🤝 <span class="tr">Eşleşmelerim</span><span class="en">My Matches</span>
+        <span class="buddy-tab-sayi" id="eslesmelerim-sayi">0</span>
+      </button>
+    </div>
+
+    <!-- EŞLEŞMELER SEKMESİ -->
+    <div id="sekme-eslesme">
+      <div class="filter-pills" style="margin-bottom:14px">
+        <div class="pill active" onclick="filterBuddies(this,'All')">
+          <span class="tr">Tümü</span><span class="en">All</span>
+        </div>
+        <div class="pill" onclick="filterBuddies(this,'CMPE')">CMPE</div>
+        <div class="pill" onclick="filterBuddies(this,'ISE')">ISE</div>
+      </div>
+
+      <!-- Eşleşmeler Supabase'den JS ile doldurulur -->
+      <div class="three-col" id="eslesme-grid">
+        <div id="eslesme-bos" style="grid-column:1/-1;text-align:center;padding:48px 20px;color:var(--muted)">
+          <div style="font-size:36px;margin-bottom:12px">🤝</div>
+          <div style="font-weight:600;font-size:15px;margin-bottom:6px">
+            <span class="tr">Henüz açık istek yok</span>
+            <span class="en">No open requests yet</span>
+          </div>
+          <div style="font-size:13px">
+            <span class="tr">+ İstek Oluştur butonuyla çalışma arkadaşı ara</span>
+            <span class="en">Use + Create Request to find a study buddy</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GELEN İSTEKLER SEKMESİ -->
+    <div id="sekme-gelen" style="display:none">
+      <div id="gelen-liste">
+        <!-- Gelen istekler Supabase'den JS ile doldurulur -->
+      </div>
+
+      <div id="gelen-bos" style="text-align:center;padding:40px 20px;color:var(--muted)">
+        <div style="font-size:36px;margin-bottom:12px">📭</div>
+        <div style="font-weight:600;font-size:15px;margin-bottom:6px"><span class="tr">Gelen istek yok</span><span class="en">No incoming requests</span></div>
+        <div style="font-size:13px"><span class="tr">Biri seninle eşleşmek istediğinde burada görünecek</span><span class="en">Requests will appear here when someone wants to match with you</span></div>
+      </div>
+    </div>
+
+    <!-- EŞLEŞMELERİM SEKMESİ -->
+    <div id="sekme-eslesmelerim" style="display:none">
+      <div id="eslesmelerim-liste" class="three-col">
+        <!-- study_matches tablosundan JS ile doldurulur -->
+      </div>
+      <div id="eslesmelerim-bos" style="text-align:center;padding:48px 20px;color:var(--muted)">
+        <div style="font-size:36px;margin-bottom:12px">🤝</div>
+        <div style="font-weight:600;font-size:15px;margin-bottom:6px">
+          <span class="tr">Henüz eşleşme yok</span>
+          <span class="en">No matches yet</span>
+        </div>
+        <div style="font-size:13px">
+          <span class="tr">Birinin isteğine "Eşleş" deyince veya gelen isteği kabul edince burada görünür</span>
+          <span class="en">Matches appear here after accepting a request or someone accepting yours</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BUDDY MODAL -->
+  <div id="buddy-modal" class="modal-overlay" onclick="if(event.target===this)modalKapat()">
+    <div class="modal-box buddy-modal-box">
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="font-weight:700;font-size:15px">🤝 <span class="tr">Çalışma İsteği</span><span class="en">Study Request</span></div>
+        <button onclick="modalKapat()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);line-height:1">✕</button>
+      </div>
+
+      <div style="margin-bottom:10px">
+        <label class="buddy-label"><span class="tr">DERS</span><span class="en">COURSE</span> *</label>
+        <select id="buddy-ders" class="buddy-input" onchange="buddyDersChange(this)">
+          <option value=""><span class="tr">Ders seç...</span><span class="en">Select course...</span></option>
+          <option value="CMPE 201">CMPE 201</option>
+          <option value="CMPE 305">CMPE 305</option>
+          <option value="ISE 301">ISE 301</option>
+          <option value="ISE 401">ISE 401</option>
+          <option value="SE 301">SE 301</option>
+          <option value="diger"><span class="tr">Diğer / Other</span><span class="en">Other</span></option>
+        </select>
+        <input id="buddy-ders-diger" class="buddy-input" style="display:none;margin-top:6px"
+          placeholder="Ders adı girin..." />
+      </div>
+
+      <div style="margin-bottom:10px">
+        <label class="buddy-label"><span class="tr">KONU</span><span class="en">TOPIC</span></label>
+        <input id="buddy-konu" class="buddy-input"
+          data-tr="AVL Ağaçları, Graf Algoritmaları..."
+          data-en="AVL Trees, Graph Algorithms..."
+          placeholder="AVL Ağaçları, Graf Algoritmaları...">
+      </div>
+
+      <div style="margin-bottom:10px">
+        <label class="buddy-label"><span class="tr">TERCİH EDİLEN ZAMAN</span><span class="en">PREFERRED TIME</span></label>
+        <div class="zaman-grid">
+          <div class="zaman-kart" onclick="toggleZaman(this)">
+            <span class="zaman-ikon">🌅</span>
+            <div class="zaman-isim"><span class="tr">Sabah</span><span class="en">Morning</span></div>
+            <div class="zaman-saat">08:00–12:00</div>
+          </div>
+          <div class="zaman-kart" onclick="toggleZaman(this)">
+            <span class="zaman-ikon">☀️</span>
+            <div class="zaman-isim"><span class="tr">Öğleden Sonra</span><span class="en">Afternoon</span></div>
+            <div class="zaman-saat">12:00–17:00</div>
+          </div>
+          <div class="zaman-kart" onclick="toggleZaman(this)">
+            <span class="zaman-ikon">🌆</span>
+            <div class="zaman-isim"><span class="tr">Akşam</span><span class="en">Evening</span></div>
+            <div class="zaman-saat">17:00–22:00</div>
+          </div>
+          <div class="zaman-kart" onclick="toggleZaman(this)">
+            <span class="zaman-ikon">📅</span>
+            <div class="zaman-isim"><span class="tr">Hafta Sonu</span><span class="en">Weekend</span></div>
+            <div class="zaman-saat"><span class="tr">Cmt & Paz</span><span class="en">Sat & Sun</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px">
+        <label class="buddy-label"><span class="tr">ÇALIŞMA YÖNTEMİ</span><span class="en">STUDY METHOD</span></label>
+        <div class="yontem-grid">
+          <div class="zaman-kart" data-yontem="yüzyüze" onclick="toggleZaman(this)">
+            <span class="zaman-ikon">🏫</span>
+            <div class="zaman-isim"><span class="tr">Yüz Yüze</span><span class="en">In-Person</span></div>
+          </div>
+          <div class="zaman-kart" data-yontem="online" onclick="toggleZaman(this)">
+            <span class="zaman-ikon">🖥️</span>
+            <div class="zaman-isim">Online</div>
+          </div>
+          <div class="zaman-kart" data-yontem="esnek" onclick="toggleZaman(this)">
+            <span class="zaman-ikon">🔀</span>
+            <div class="zaman-isim"><span class="tr">Esnek</span><span class="en">Flexible</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px">
+        <button class="btn-primary" style="flex:1;padding:11px" onclick="eslesmeyiAra()">
+          🔍 <span class="tr">Eşleşme Ara</span><span class="en">Find Match</span>
+        </button>
+        <button class="btn-outline" style="padding:10px 16px" onclick="modalKapat()">
+          <span class="tr">İptal</span><span class="en">Cancel</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/shared.js"></script>
+  <script src="../js/sidebar.js"></script>
+  <script src="../js/buddies.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
+</body>
+</html>

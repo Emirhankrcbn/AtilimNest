@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>AtılımNest — Profil</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/profile.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css"/>
+</head>
+<body data-page="profile">
+  <div id="sidebar-root"></div>
+
+  <div class="main">
+    <div class="page-header">
+      <div class="page-title">
+        👤 <span class="tr">Profil</span><span class="en">Profile</span>
+      </div>
+      <div class="page-sub">
+        <span class="tr">Hesap bilgilerin ve abonelik durumun</span>
+        <span class="en">Your account info and subscription status</span>
+      </div>
+    </div>
+
+    <!-- Admin Mesajı Bildirimi — two-col dışında, tam genişlik kompakt banner -->
+    <div id="admin-mesaj-bildirim" style="display:none;background:linear-gradient(135deg,#1e3a8a,#1d4ed8);border-radius:10px;padding:11px 16px;margin-bottom:14px;cursor:pointer;max-height:52px;overflow:hidden" onclick="adminMesajModalAc()">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px;flex-shrink:0">📬</span>
+        <div style="flex:1;min-width:0">
+          <div style="color:#fff;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="tr">Admin'den gelen mesaj</span><span class="en">Message from Admin</span></div>
+        </div>
+        <span id="admin-banner-badge" style="background:#ef4444;color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;flex-shrink:0">!</span>
+        <span style="color:rgba(255,255,255,0.6);font-size:13px;flex-shrink:0">→</span>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card" style="text-align:center">
+        <div class="avatar" id="profil-avatar" style="width:64px;height:64px;font-size:22px;margin:0 auto 12px">?</div>
+        <div style="font-weight:800;font-size:16px" id="profil-ad">...</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px" id="profil-email">...</div>
+        <span class="badge badge-blue" style="margin-bottom:16px;display:inline-block">
+          <span class="tr">Öğrenci</span><span class="en">Student</span>
+        </span>
+        <div style="background:linear-gradient(135deg,var(--blue),#1a4ea0);border-radius:12px;padding:16px;margin-bottom:14px">
+          <div style="color:rgba(255,255,255,0.7);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px">
+            <span class="tr">Abonelik</span><span class="en">Subscription</span>
+          </div>
+          <div style="color:#fff;font-size:16px;font-weight:800;margin:4px 0" id="aktif-plan-adi">Free Plan</div>
+          <div id="premium-rozet" style="display:none;margin-top:4px"><span style="background:#f59e0b;color:#fff;font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px">💎 Premium Üye</span></div>
+          <div style="color:rgba(255,255,255,0.7);font-size:12px" id="aktif-plan-bitis"></div>
+        </div>
+        <button class="btn-primary" style="width:100%;margin-bottom:8px" id="plan-degistir-btn"
+          onclick="abonelikModalAc()">
+          💳 <span class="tr">Planı Yükselt</span><span class="en">Upgrade Plan</span>
+        </button>
+        <button class="btn-outline" style="width:100%;margin-bottom:8px"
+          onclick="document.getElementById('fatura-modal').classList.add('show')">
+          🧾 <span class="tr">Faturalar</span><span class="en">Invoices</span>
+        </button>
+        <button onclick="sikayetModalAc()" style="width:100%;margin-bottom:8px;padding:10px;border-radius:8px;border:1.5px solid var(--orange);background:rgba(123,63,0,0.08);color:var(--orange);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">
+          🚩 <span class="tr">Şikayet Bildir</span><span class="en">Report an Issue</span>
+        </button>
+        <button class="btn-danger" style="width:100%;padding:10px;font-size:13px"
+          onclick="cikisYap()">
+          <span class="tr">Çıkış Yap</span><span class="en">Sign Out</span>
+        </button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+
+        <div class="card">
+          <div style="font-weight:700;font-size:14px;margin-bottom:14px">
+            <span class="tr">Bilgileri Düzenle</span><span class="en">Edit Information</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+            <div>
+              <label class="field-label"><span class="tr">Ad</span><span class="en">First Name</span></label>
+              <input class="field-input" id="profil-input-ad" value="" />
+            </div>
+            <div>
+              <label class="field-label"><span class="tr">Soyad</span><span class="en">Last Name</span></label>
+              <input class="field-input" id="profil-input-soyad" value="" />
+            </div>
+          </div>
+          <div style="margin-bottom:12px">
+            <label class="field-label"><span class="tr">E-posta</span><span class="en">Email</span></label>
+            <input class="field-input" id="profil-input-email" value="" disabled style="opacity:0.6" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+            <div>
+              <label class="field-label"><span class="tr">Bölüm</span><span class="en">Department</span></label>
+              <select class="field-input" id="profil-input-bolum">
+              <option value="" data-tr="—" data-en="—">—</option>
+              <optgroup label="Mühendislik Fakültesi" data-tr="Mühendislik Fakültesi" data-en="Faculty of Engineering">
+                <option value="Bilgisayar Mühendisliği" data-tr="Bilgisayar Mühendisliği" data-en="Computer Engineering">Bilgisayar Mühendisliği</option>
+                <option value="Elektrik-Elektronik Mühendisliği" data-tr="Elektrik-Elektronik Mühendisliği" data-en="Electrical-Electronics Engineering">Elektrik-Elektronik Mühendisliği</option>
+                <option value="Endüstri Mühendisliği" data-tr="Endüstri Mühendisliği" data-en="Industrial Engineering">Endüstri Mühendisliği</option>
+                <option value="İnşaat Mühendisliği" data-tr="İnşaat Mühendisliği" data-en="Civil Engineering">İnşaat Mühendisliği</option>
+                <option value="Makine Mühendisliği" data-tr="Makine Mühendisliği" data-en="Mechanical Engineering">Makine Mühendisliği</option>
+                <option value="Mekatronik Mühendisliği" data-tr="Mekatronik Mühendisliği" data-en="Mechatronics Engineering">Mekatronik Mühendisliği</option>
+                <option value="Yazılım Mühendisliği" data-tr="Yazılım Mühendisliği" data-en="Software Engineering">Yazılım Mühendisliği</option>
+              </optgroup>
+              <optgroup label="İşletme Fakültesi" data-tr="İşletme Fakültesi" data-en="Faculty of Business">
+                <option value="İşletme" data-tr="İşletme" data-en="Business Administration">İşletme</option>
+                <option value="Uluslararası İlişkiler" data-tr="Uluslararası İlişkiler" data-en="International Relations">Uluslararası İlişkiler</option>
+                <option value="Uluslararası Ticaret ve Lojistik" data-tr="Uluslararası Ticaret ve Lojistik" data-en="International Trade and Logistics">Uluslararası Ticaret ve Lojistik</option>
+                <option value="Siyaset Bilimi ve Kamu Yönetimi" data-tr="Siyaset Bilimi ve Kamu Yönetimi" data-en="Political Science and Public Administration">Siyaset Bilimi ve Kamu Yönetimi</option>
+                <option value="Ekonomi" data-tr="Ekonomi" data-en="Economics">Ekonomi</option>
+              </optgroup>
+              <optgroup label="Fen-Edebiyat Fakültesi" data-tr="Fen-Edebiyat Fakültesi" data-en="Faculty of Arts and Sciences">
+                <option value="Matematik" data-tr="Matematik" data-en="Mathematics">Matematik</option>
+                <option value="Psikoloji" data-tr="Psikoloji" data-en="Psychology">Psikoloji</option>
+                <option value="Türk Dili ve Edebiyatı" data-tr="Türk Dili ve Edebiyatı" data-en="Turkish Language and Literature">Türk Dili ve Edebiyatı</option>
+                <option value="Tarih" data-tr="Tarih" data-en="History">Tarih</option>
+                <option value="Felsefe" data-tr="Felsefe" data-en="Philosophy">Felsefe</option>
+              </optgroup>
+              <optgroup label="Hukuk Fakültesi" data-tr="Hukuk Fakültesi" data-en="Faculty of Law">
+                <option value="Hukuk" data-tr="Hukuk" data-en="Law">Hukuk</option>
+              </optgroup>
+              <optgroup label="Güzel Sanatlar, Tasarım ve Mimarlık" data-tr="Güzel Sanatlar, Tasarım ve Mimarlık" data-en="Fine Arts, Design and Architecture">
+                <option value="Mimarlık" data-tr="Mimarlık" data-en="Architecture">Mimarlık</option>
+                <option value="İç Mimarlık ve Çevre Tasarımı" data-tr="İç Mimarlık ve Çevre Tasarımı" data-en="Interior Architecture">İç Mimarlık ve Çevre Tasarımı</option>
+                <option value="Endüstriyel Tasarım" data-tr="Endüstriyel Tasarım" data-en="Industrial Design">Endüstriyel Tasarım</option>
+                <option value="Grafik Tasarım" data-tr="Grafik Tasarım" data-en="Graphic Design">Grafik Tasarım</option>
+                <option value="Güzel Sanatlar" data-tr="Güzel Sanatlar" data-en="Fine Arts">Güzel Sanatlar</option>
+              </optgroup>
+              <optgroup label="Sağlık Bilimleri Fakültesi" data-tr="Sağlık Bilimleri Fakültesi" data-en="Faculty of Health Sciences">
+                <option value="Hemşirelik" data-tr="Hemşirelik" data-en="Nursing">Hemşirelik</option>
+                <option value="Fizyoterapi ve Rehabilitasyon" data-tr="Fizyoterapi ve Rehabilitasyon" data-en="Physiotherapy and Rehabilitation">Fizyoterapi ve Rehabilitasyon</option>
+                <option value="Beslenme ve Diyetetik" data-tr="Beslenme ve Diyetetik" data-en="Nutrition and Dietetics">Beslenme ve Diyetetik</option>
+              </optgroup>
+              <optgroup label="Tıp Fakültesi" data-tr="Tıp Fakültesi" data-en="Faculty of Medicine">
+                <option value="Tıp" data-tr="Tıp" data-en="Medicine">Tıp</option>
+              </optgroup>
+              <optgroup label="Diğer" data-tr="Diğer" data-en="Other">
+                <option value="Sivil Havacılık" data-tr="Sivil Havacılık" data-en="Civil Aviation">Sivil Havacılık</option>
+                <option value="Yabancı Diller" data-tr="Yabancı Diller" data-en="Foreign Languages">Yabancı Diller</option>
+                <option value="Diğer" data-tr="Diğer" data-en="Other">Diğer</option>
+              </optgroup>
+              </select>
+            </div>
+            <div>
+              <label class="field-label"><span class="tr">Sınıf</span><span class="en">Class</span></label>
+              <select id="student-class" class="field-input">
+                <option value="">—</option>
+                <option value="1" data-tr="1. Sınıf" data-en="1st Year">1. Sınıf</option>
+                <option value="2" data-tr="2. Sınıf" data-en="2nd Year">2. Sınıf</option>
+                <option value="3" data-tr="3. Sınıf" data-en="3rd Year">3. Sınıf</option>
+                <option value="4" data-tr="4. Sınıf" data-en="4th Year">4. Sınıf</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-primary profil-kaydet-btn" style="padding:11px 22px" onclick="profilKaydet()">
+            <span class="tr">Kaydet</span><span class="en">Save</span>
+          </button>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700;font-size:14px;margin-bottom:14px">
+            📊 <span class="tr">İstatistiklerim</span><span class="en">My Statistics</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin-bottom:14px">
+            <div>
+              <div style="font-size:22px;font-weight:800;color:var(--blue)" id="stat-yuklenen">—</div>
+              <div style="font-size:11.5px;color:var(--muted)"><span class="tr">Yüklenen</span><span class="en">Uploaded</span></div>
+            </div>
+            <div>
+              <div style="font-size:22px;font-weight:800;color:var(--blue)" id="stat-ai">—</div>
+              <div style="font-size:11.5px;color:var(--muted)">AI <span class="tr">Özet</span><span class="en">Summary</span></div>
+            </div>
+            <div>
+              <div style="font-size:22px;font-weight:800;color:var(--blue)" id="stat-indirilen">—</div>
+              <div style="font-size:11.5px;color:var(--muted)"><span class="tr">İndirilen</span><span class="en">Downloaded</span></div>
+            </div>
+            <div>
+              <div style="font-size:22px;font-weight:800;color:var(--blue)" id="stat-arkadas">—</div>
+              <div style="font-size:11.5px;color:var(--muted)"><span class="tr">Arkadaş</span><span class="en">Buddies</span></div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:10px">
+            🧾 <span class="tr">Satın Alınan Notlar</span><span class="en">Purchased Notes</span>
+          </div>
+          <div id="satin-alinan-notlar">
+            <div style="font-size:12px;color:var(--muted);text-align:center;padding:8px">
+              <span class="tr">Yükleniyor...</span><span class="en">Loading...</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Abonelik Modal -->
+  <div class="modal-overlay" id="abonelik-modal" onclick="if(event.target===this)this.classList.remove('show')">
+    <div class="modal-box" onclick="event.stopPropagation()" style="max-width:660px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div style="font-weight:800;font-size:18px">
+          💳 <span class="tr">Abonelik Planları</span><span class="en">Subscription Plans</span>
+        </div>
+        <button onclick="document.getElementById('abonelik-modal').classList.remove('show')"
+          style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px">
+
+        <div style="text-align:center;border:1.5px solid var(--border);border-radius:12px;padding:16px">
+          <div style="font-size:22px;margin-bottom:6px">🎓</div>
+          <div style="font-weight:800;font-size:15px">Free</div>
+          <div style="font-size:24px;font-weight:800;color:var(--blue);margin:8px 0">₺0<span style="font-size:12px;color:var(--muted)">/ay</span></div>
+          <div style="text-align:left;font-size:12px;margin-bottom:14px;display:flex;flex-direction:column;gap:4px">
+            <div>✅ <span class="tr">5 ücretsiz not</span><span class="en">5 free notes</span></div>
+            <div>✅ AI <span class="tr">özet (3/ay)</span><span class="en">summary (3/mo)</span></div>
+            <div>✅ <span class="tr">Mesajlaşma</span><span class="en">Messaging</span></div>
+            <div style="color:var(--muted)">❌ <span class="tr">Ücretli notlar</span><span class="en">Paid notes</span></div>
+            <div style="color:var(--muted)">❌ Video</div>
+          </div>
+          <button class="btn-outline" style="width:100%;font-size:12px" disabled>
+            <span class="tr">Mevcut Plan</span><span class="en">Current Plan</span>
+          </button>
+        </div>
+
+        <div style="text-align:center;border:2px solid var(--blue);border-radius:12px;padding:16px;position:relative">
+          <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;padding:2px 12px;border-radius:10px;font-size:10px;font-weight:700">
+            ⭐ <span class="tr">ÖNERİLEN</span><span class="en">RECOMMENDED</span>
+          </div>
+          <div style="font-size:22px;margin-bottom:6px">🚀</div>
+          <div style="font-weight:800;font-size:15px">Pro</div>
+          <div style="font-size:24px;font-weight:800;color:var(--blue);margin:8px 0">₺49<span style="font-size:12px;color:var(--muted)">/ay</span></div>
+          <div style="text-align:left;font-size:12px;margin-bottom:14px;display:flex;flex-direction:column;gap:4px">
+            <div>✅ <span class="tr">Tüm ücretsiz notlar</span><span class="en">All free notes</span></div>
+            <div>✅ <span class="tr">Sınırsız AI özet</span><span class="en">Unlimited AI summary</span></div>
+            <div>✅ <span class="tr">Ücretli notlar</span><span class="en">Paid notes</span></div>
+            <div>✅ Video (5 <span class="tr">saat</span><span class="en">hours</span>)</div>
+            <div>✅ <span class="tr">Öncelikli randevu</span><span class="en">Priority appointments</span></div>
+          </div>
+          <button class="btn-primary" style="width:100%;font-size:12px"
+            onclick="abonelikOdemeAc('Pro','49','premium_monthly')">
+            <span class="tr">Pro'ya Geç</span><span class="en">Switch to Pro</span>
+          </button>
+        </div>
+
+        <div style="text-align:center;border:1.5px solid var(--border);border-radius:12px;padding:16px">
+          <div style="font-size:22px;margin-bottom:6px">💎</div>
+          <div style="font-weight:800;font-size:15px">Pro Yıllık</div>
+          <div style="font-size:24px;font-weight:800;color:var(--blue);margin:8px 0">₺399<span style="font-size:12px;color:var(--muted)">/yıl</span></div>
+          <div style="text-align:left;font-size:12px;margin-bottom:14px;display:flex;flex-direction:column;gap:4px">
+            <div>✅ <span class="tr">Pro'daki her şey</span><span class="en">Everything in Pro</span></div>
+            <div>✅ <span class="tr">Sınırsız video</span><span class="en">Unlimited video</span></div>
+            <div>✅ <span class="tr">Gelir paylaşımı</span><span class="en">Revenue sharing</span></div>
+            <div>✅ <span class="tr">Özel rozet</span><span class="en">Exclusive badge</span></div>
+          </div>
+          <button class="btn-outline" style="width:100%;font-size:12px;border-color:var(--blue);color:var(--blue)"
+            onclick="abonelikOdemeAc('Pro Yıllık','399','premium_yearly')">
+            <span class="tr">Pro Yıllık'a Geç</span><span class="en">Switch to Pro Yearly</span>
+          </button>
+        </div>
+
+      </div>
+      <div style="font-size:12px;color:var(--muted);text-align:center;margin-bottom:8px">
+        <span class="tr">İstediğiniz zaman iptal · Stripe güvencesiyle</span>
+        <span class="en">Cancel anytime · Secured by Stripe</span>
+      </div>
+      <div id="iptal-btn-wrap" style="text-align:center;display:none">
+        <button onclick="abonelikIptalEt()" style="background:none;border:none;color:var(--red);font-size:12px;cursor:pointer;text-decoration:underline">
+          <span class="tr">🚫 Mevcut aboneliği iptal et</span><span class="en">🚫 Cancel current subscription</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Abonelik Kart Ödeme Modal -->
+  <div class="modal-overlay" id="abone-kart-modal" onclick="if(event.target===this)this.classList.remove('show')">
+    <div class="modal-box" onclick="event.stopPropagation()" style="max-width:380px;text-align:center">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div style="font-weight:800;font-size:16px">💳 <span class="tr">Ödeme</span><span class="en">Payment</span></div>
+        <button onclick="document.getElementById('abone-kart-modal').classList.remove('show')"
+          style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)">✕</button>
+      </div>
+      <div id="abone-plan-bilgi" style="background:var(--blue);color:#fff;border-radius:10px;padding:12px;margin-bottom:16px">
+        <div style="font-weight:700;font-size:15px" id="abone-plan-ad">Pro Plan</div>
+        <div style="font-size:22px;font-weight:800" id="abone-plan-fiyat">₺49/ay</div>
+      </div>
+      <input class="field-input" id="abone-kart-no" placeholder="4242 4242 4242 4242"
+        style="margin-bottom:8px;text-align:center;letter-spacing:2px;font-size:15px">
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <input class="field-input" id="abone-kart-tarih" placeholder="MM/YY" style="text-align:center">
+        <input class="field-input" id="abone-kart-cvv" placeholder="CVC" style="text-align:center">
+      </div>
+      <div id="abone-msg" style="display:none;padding:8px;border-radius:8px;font-size:13px;margin-bottom:10px"></div>
+      <button id="abone-odeme-btn" onclick="abonelikOdemeTamamla()"
+        style="width:100%;padding:13px;background:var(--blue);color:#fff;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer">
+        <span class="tr">Abone Ol</span><span class="en">Subscribe</span>
+      </button>
+      <div style="font-size:11px;color:var(--muted);margin-top:10px">
+        <span class="tr">Test kart: 4242 4242 4242 4242 · 12/26 · 123</span>
+        <span class="en">Test card: 4242 4242 4242 4242 · 12/26 · 123</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fatura Modal -->
+  <div class="modal-overlay" id="fatura-modal" onclick="if(event.target===this)this.classList.remove('show')">
+    <div class="modal-box" onclick="event.stopPropagation()" style="max-width:460px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div style="font-weight:800;font-size:16px">
+          🧾 <span class="tr">Faturalar</span><span class="en">Invoices</span>
+        </div>
+        <button onclick="document.getElementById('fatura-modal').classList.remove('show')"
+          style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)">✕</button>
+      </div>
+      <div id="fatura-liste" style="display:flex;flex-direction:column;gap:8px">
+        <div style="text-align:center;padding:16px;color:var(--muted);font-size:13px">
+          <span class="tr">Yükleniyor...</span><span class="en">Loading...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ödeme Başarı Modal -->
+  <div class="modal-overlay" id="odeme-modal" onclick="if(event.target===this)this.classList.remove('show')">
+    <div class="modal-box" onclick="event.stopPropagation()" style="text-align:center;max-width:380px">
+      <div style="font-size:52px;margin-bottom:12px">🎉</div>
+      <div style="font-weight:800;font-size:20px;margin-bottom:8px" id="odeme-baslik">Pro Plan Aktif!</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:16px" id="odeme-alt">
+        <span class="tr">Tüm özelliklere erişiminiz açıldı.</span>
+        <span class="en">All features have been unlocked.</span>
+      </div>
+      <div style="background:linear-gradient(135deg,var(--blue),#1a4ea0);border-radius:12px;padding:14px;margin-bottom:16px;color:#fff">
+        <div style="font-size:11px;opacity:0.8">
+          <span class="tr">AKTİF PLAN</span><span class="en">ACTIVE PLAN</span>
+        </div>
+        <div style="font-size:18px;font-weight:800" id="odeme-plan-isim">Pro Plan</div>
+        <div style="font-size:12px;opacity:0.8" id="odeme-plan-fiyat">₺49/ay</div>
+      </div>
+      <div style="background:var(--green-bg);border-radius:9px;padding:10px;margin-bottom:16px;font-size:13px;color:var(--green)">
+        ✅ <span class="tr">Fatura e-postanıza gönderildi</span><span class="en">Invoice sent to your email</span>
+      </div>
+      <button class="btn-primary" style="width:100%;padding:12px"
+        onclick="document.getElementById('odeme-modal').classList.remove('show');goTo('profile')">
+        <span class="tr">Profile Git</span><span class="en">Go to Profile</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Admin Mesaj Modalı -->
+  <div class="modal-overlay" id="admin-mesaj-modal" onclick="if(event.target===this)adminMesajModalKapat()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9999;align-items:center;justify-content:center">
+    <div class="modal-box" onclick="event.stopPropagation()" style="max-width:460px;width:100%;padding:24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div style="font-weight:800;font-size:15px">
+          📬 <span class="tr">Admin Mesajları</span><span class="en">Admin Messages</span>
+        </div>
+        <button onclick="adminMesajModalKapat()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)">✕</button>
+      </div>
+      <div id="admin-mesaj-modal-liste" style="display:flex;flex-direction:column;gap:10px;max-height:360px;overflow-y:auto">
+        <div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">
+          <span class="tr">Yükleniyor…</span><span class="en">Loading…</span>
+        </div>
+      </div>
+      <div style="margin-top:16px;text-align:right">
+        <button onclick="adminMesajModalKapat()" class="btn-primary" style="padding:9px 22px;font-size:13px">
+          <span class="tr">Kapat</span><span class="en">Close</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/shared.js"></script>
+  <script src="../js/sidebar.js"></script>
+  <script src="../js/profile.js"></script>
+
+  <!-- ŞİKAYET MODAL -->
+  <div class="modal-overlay" id="sikayet-modal" onclick="if(event.target===this)sikayetModalKapat()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center">
+    <div class="modal-box" onclick="event.stopPropagation()" style="max-width:440px;width:100%;padding:24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h2 style="font-weight:800;font-size:16px;margin:0">🚩 <span class="tr">Şikayet Bildir</span><span class="en">Report an Issue</span></h2>
+        <button onclick="sikayetModalKapat()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)">✕</button>
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="font-size:11px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px">
+          <span class="tr">Şikayet Kategorisi</span><span class="en">Category</span>
+        </label>
+        <select id="sikayet-kategori" class="field-input" style="width:100%">
+          <option value="icerik"><span class="tr">Uygunsuz İçerik</span></option>
+          <option value="fiyat">Hatalı Fiyat</option>
+          <option value="teknik">Teknik Sorun</option>
+          <option value="diger">Diğer</option>
+        </select>
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="font-size:11px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px">
+          <span class="tr">Açıklama *</span><span class="en">Description *</span>
+        </label>
+        <textarea id="sikayet-aciklama" rows="4"
+          style="width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;background:var(--gray);color:var(--text);font-size:13px;font-family:inherit;resize:none;outline:none;box-sizing:border-box"
+          placeholder="Şikayetinizi detaylı açıklayın..."></textarea>
+      </div>
+      <div id="sikayet-msg" style="display:none;margin-bottom:10px;padding:8px 12px;border-radius:8px;font-size:13px"></div>
+      <div style="display:flex;gap:10px">
+        <button onclick="sikayetModalKapat()" style="flex:1;padding:10px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;font-weight:600;font-size:13px;color:var(--text)">
+          <span class="tr">İptal</span><span class="en">Cancel</span>
+        </button>
+        <button onclick="sikayetGonder()" style="flex:1;padding:10px;border-radius:8px;border:none;background:var(--orange);color:#fff;cursor:pointer;font-weight:700;font-size:13px">
+          <span class="tr">Gönder</span><span class="en">Submit</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

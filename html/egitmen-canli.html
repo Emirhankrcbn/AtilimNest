@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>AtılımNest — Canlı Sınıf (Eğitmen)</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/egitmen.css">
+</head>
+<body data-page="live">
+
+  <div id="sidebar-root"></div>
+
+  <div class="main">
+    <div id="page-live">
+      
+      <div class="topbar">
+        <div class="page-title">📹 <span class="tr">Canlı Sınıf</span><span class="en">Live Class</span></div>
+        <div class="page-sub">
+          <span class="tr">Canlı ders oturumu başlat veya yönet.</span>
+          <span class="en">Start or manage a live class session.</span>
+        </div>
+      </div>
+
+      <div id="live-pre-start" class="card" style="text-align:center;padding:48px 24px;max-width:520px;margin:0 auto">
+        <div style="font-size:56px;margin-bottom:16px">📹</div>
+        <div style="font-weight:800;font-size:18px;margin-bottom:8px">
+          <span class="tr">Canlı Oturum Başlat</span>
+          <span class="en">Start Live Session</span>
+        </div>
+        <div style="color:var(--muted);font-size:13px;margin-bottom:24px;line-height:1.6">
+          <span class="tr">Öğrencilerinizle gerçek zamanlı ders yapın. Kamera ve mikrofon gereklidir.</span>
+          <span class="en">Teach in real time with your students. Camera and microphone required.</span>
+        </div>
+
+        <button onclick="randevuSecimModalAc()" id="randevu-sec-btn" style="
+          width:100%;display:flex;align-items:center;gap:12px;
+          padding:14px 18px;border-radius:10px;margin-bottom:16px;
+          border:1.5px solid var(--border);background:var(--gray);
+          cursor:pointer;font-family:inherit;transition:border-color 0.15s;text-align:left">
+          <span style="font-size:20px">📅</span>
+          <div style="flex:1">
+            <div id="randevu-sec-label" style="font-weight:700;font-size:13px;color:var(--text)">
+              <span class="tr">Aktif Randevulardan Seç</span><span class="en">Select from Active Appointments</span>
+            </div>
+            <div id="randevu-sec-sub" style="font-size:11px;color:var(--muted);margin-top:2px">
+              <span class="tr">Onaylanmış randevular</span><span class="en">Approved appointments</span>
+            </div>
+          </div>
+          <span style="font-size:16px;color:var(--muted)">›</span>
+        </button>
+
+        <button class="btn-primary" style="width:100%;padding:13px;font-size:14px;justify-content:center" onclick="egitmenLiveBaslat()">
+          🎬 <span class="tr">Oturum Başlat</span><span class="en">Start Session</span>
+        </button>
+        <div style="margin-top:10px;font-size:12px;color:var(--muted)">
+          <span class="tr">Seçmeden başlatırsan genel oturum açılır</span>
+          <span class="en">Starting without selection opens a general session</span>
+        </div>
+      </div>
+
+      <div class="modal-overlay" id="randevu-sec-modal" onclick="if(event.target===this)randevuSecimModalKapat()">
+        <div class="modal-box" style="max-width:400px;width:100%;padding:22px;text-align:left" onclick="event.stopPropagation()">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div style="font-weight:800;font-size:15px">📅 <span class="tr">Randevu Seç</span><span class="en">Select Appointment</span></div>
+            <button onclick="randevuSecimModalKapat()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)">✕</button>
+          </div>
+          <div id="randevu-sec-liste" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto">
+            <div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">⏳</div>
+          </div>
+          <button onclick="randevuSecimModalKapat()" style="
+            width:100%;margin-top:14px;padding:11px;border-radius:8px;border:none;
+            background:var(--blue);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">
+            <span class="tr">Seçimi Onayla</span><span class="en">Confirm</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="live-active" style="display:none">
+        <div class="live-container">
+
+          <div class="live-main">
+            <div class="live-header">
+              <div>
+                <div style="font-weight:800;font-size:15px;color:#fff" id="live-ders-adi">
+                  <span class="tr">Canlı Oturum</span><span class="en">Live Session</span>
+                </div>
+                <div style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:2px">
+                  <span id="liveTimer-egitmen">00:00</span>
+                </div>
+              </div>
+              <div class="live-badge">🔴 <span class="tr">CANLI</span><span class="en">LIVE</span></div>
+            </div>
+
+            <div class="video-grid" id="videoGrid-egitmen">
+              <div class="screen-share-area" id="screenShareArea-egitmen">
+                <div class="shared-screen-content">
+                  <div style="font-size:40px;margin-bottom:10px">🎥</div>
+                  <div style="font-weight:700;font-size:15px;color:rgba(255,255,255,0.8)">
+                    <span class="tr">Kamera veya ekran paylaşımı burada görünür</span>
+                    <span class="en">Camera or screen share will appear here</span>
+                  </div>
+                </div>
+                <video id="localVideo-egitmen" class="pip-camera" autoplay muted playsinline></video>
+              </div>
+            </div>
+
+            <div class="live-controls">
+              <div style="display:flex;gap:10px">
+                <button class="ctrl-btn" id="ctrl-mic-e" onclick="egitmenToggleMic(this)" title="Mikrofon">🎤</button>
+                <button class="ctrl-btn" id="ctrl-cam-e" onclick="egitmenToggleCam(this)" title="Kamera">📷</button>
+              </div>
+              <div style="display:flex;gap:10px">
+                <button class="ctrl-btn" id="ctrl-share-e" onclick="egitmenShareScreen()" title="Ekran Paylaş">💻</button>
+                <button class="ctrl-btn" onclick="document.querySelector('#page-live .live-side').classList.toggle('hide-panel')" title="Panel">📋</button>
+              </div>
+              <div>
+                <button class="end-btn" onclick="egitmenLiveBitir()">
+                  ⏹ <span class="tr">Oturumu Bitir</span><span class="en">End Session</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="live-side">
+            <div class="side-tabs">
+              <button class="s-tab active" onclick="egitmenLiveTab('chat',this)">
+                <span class="tr">Sohbet</span><span class="en">Chat</span>
+              </button>
+              <button class="s-tab" onclick="egitmenLiveTab('people',this)">
+                <span class="tr">Kişiler</span><span class="en">People</span>
+                <span id="egitmen-participant-count" style="font-size:11px;margin-left:4px;opacity:0.7">(0)</span>
+              </button>
+            </div>
+
+            <div id="egitmen-tab-chat" class="live-tab-content" style="display:flex">
+              <div class="live-chat-messages" id="egitmenChatBox"></div>
+              <div class="live-chat-input">
+                <input type="text" id="egitmenLiveInput"
+                  data-tr="Mesaj yaz..." data-en="Type a message..."
+                  placeholder="Mesaj yaz..."
+                  onkeypress="if(event.key==='Enter') egitmenSendMsg();" />
+                <button onclick="egitmenSendMsg()">➤</button>
+              </div>
+            </div>
+
+            <div id="egitmen-tab-people" class="live-tab-content" style="display:none">
+              <div class="people-list" id="egitmenPeopleList">
+                </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/shared.js"></script>
+  <script src="../js/egitmen-sidebar.js"></script>
+  <script src="../js/egitmen-canli.js"></script>
+
+</body>
+</html>

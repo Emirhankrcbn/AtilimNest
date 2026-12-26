@@ -1,0 +1,261 @@
+/* ═══════════════════════════════════════════════════════════════
+   AtılımNest — auth.css
+   Kullanım: index.html (Giriş & Kayıt ekranı)
+   ═══════════════════════════════════════════════════════════════ */
+
+.field-mb { margin-bottom: 16px; }
+
+
+/* ─── Dil toggle (sağ üst) ─────────────────────────────────── */
+.lang-toggle-auth {
+  position: fixed;
+  top: 14px; right: 14px;
+  display: flex;
+  gap: 6px;
+  z-index: 999;
+}
+.lang-toggle-auth button {
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 12px; font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid #ccd0d8;
+  background: #f0f2f5; color: #6b7280;
+  transition: all 0.2s;
+  touch-action: manipulation;
+}
+.lang-toggle-auth button.active { background: #1d3a8a; color: white; border-color: #1d3a8a; }
+
+
+/* ─── Ekran gösterim kontrolü ───────────────────────────────── */
+#loginScreen,
+#registerScreen          { display: none; }
+#loginScreen.active,
+#registerScreen.active   { display: flex; }
+
+
+/* ─── İki panelli layout ────────────────────────────────────── */
+.auth-layout {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+
+/* ─── Sol panel (marka) ─────────────────────────────────────── */
+.auth-left {
+  width: 38%;
+  flex-shrink: 0;
+  background: var(--navy);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 28px;
+  position: relative;
+  overflow: hidden;
+}
+.auth-left::before {
+  content: "";
+  position: absolute;
+  width: 320px; height: 320px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(74,144,217,0.12);
+  top: -80px; left: -80px;
+}
+.auth-left::after {
+  content: "";
+  position: absolute;
+  width: 240px; height: 240px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(200,16,46,0.1);
+  bottom: -60px; right: -60px;
+}
+
+/* Logo ikonu */
+.auth-logo-icon {
+  width: 90px; height: 90px;
+  background: linear-gradient(135deg, #0e2d5e, #1a3a6b);
+  border-radius: 22px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.35);
+  margin-bottom: 20px;
+  flex-shrink: 0;
+}
+.auth-logo-icon img { width: 66px; filter: brightness(0) invert(1); }
+
+/* Marka adı */
+.auth-brand        { font-size: 32px; font-weight: 800; letter-spacing: -1px; color: #fff; line-height: 1; }
+.auth-brand span   { color: var(--red); }
+.auth-tagline      { font-size: 9px; font-weight: 500; letter-spacing: 3px; color: rgba(255,255,255,0.5); text-transform: uppercase; margin-top: 6px; }
+
+.auth-divider {
+  width: 40px; height: 2px;
+  background: linear-gradient(90deg, var(--red), transparent);
+  margin: 20px auto;
+}
+
+.auth-desc {
+  color: rgba(255,255,255,0.45);
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: center;
+  max-width: 240px;
+}
+
+
+/* ─── Sağ panel (form) ──────────────────────────────────────── */
+.auth-right {
+  flex: 1;
+  background: var(--gray);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
+
+
+/* ─── Form kartı ────────────────────────────────────────────── */
+.form-card {
+  background: white;
+  border-radius: 24px;
+  padding: 44px 40px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 4px 32px rgba(10,31,68,0.07);
+}
+
+.form-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+
+.form-sub {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+
+/* ─── Auth butonları ────────────────────────────────────────── */
+.btn-login {
+  display: block; width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--blue), #1a4ea0);
+  color: #fff;
+  border: none; border-radius: 12px;
+  font-size: 15px; font-weight: 700; font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,48,135,0.25);
+  transition: opacity 0.15s, transform 0.15s;
+  touch-action: manipulation; text-align: center; text-decoration: none;
+}
+.btn-login:hover  { opacity: 0.9; }
+.btn-login:active { transform: scale(0.98); }
+
+.btn-primary-custom {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--blue), #1a4ea0);
+  color: white; border: none; border-radius: 12px;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,48,135,0.25);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn-primary-custom:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,48,135,0.32); }
+
+.btn-secondary-custom {
+  width: 100%; padding: 13px;
+  background: white; color: var(--blue);
+  border: 1.5px solid #e2e8f4; border-radius: 12px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.btn-secondary-custom:hover { border-color: var(--blue); background: #f4f7ff; }
+
+.btn-register-link {
+  display: block; width: 100%; padding: 13px;
+  background: var(--card); color: var(--blue);
+  border: 1.5px solid var(--border); border-radius: 12px;
+  font-size: 14px; font-weight: 600; font-family: inherit;
+  cursor: pointer; touch-action: manipulation;
+  transition: border 0.2s, background 0.2s;
+}
+.btn-register-link:hover { border-color: var(--blue); background: #f4f7ff; }
+
+
+/* ─── Yardımcılar ───────────────────────────────────────────── */
+.forgot-link {
+  font-size: 13px; color: var(--blue);
+  cursor: pointer; text-align: right;
+  margin-bottom: 12px; opacity: 0.75;
+  transition: opacity 0.15s;
+}
+.forgot-link:hover { opacity: 1; }
+
+.divider-or {
+  display: flex; align-items: center; gap: 12px;
+  color: #c8d2e0; font-size: 12px; margin: 20px 0;
+}
+.divider-or::before, .divider-or::after { content: ""; flex: 1; height: 1px; background: #e8edf5; }
+
+.footer-text { font-size: 13px; color: var(--muted); text-align: center; margin-top: 24px; }
+.footer-text a { color: var(--blue); font-weight: 600; text-decoration: none; cursor: pointer; }
+
+.badge-custom {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: #f0f4ff; color: var(--blue);
+  font-weight: 600; padding: 4px 10px; border-radius: 20px; font-size: 11px;
+}
+
+.terms      { font-size: 11.5px; color: var(--muted); text-align: center; margin-top: 14px; line-height: 1.6; }
+.terms a    { color: var(--mid); text-decoration: none; }
+
+.two-input-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+
+/* ─── Responsive ────────────────────────────────────────────── */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .auth-left  { width: 42%; padding: 32px 20px; }
+  .form-card  { padding: 32px 28px; }
+}
+
+@media (max-width: 767px) {
+  .auth-layout   { flex-direction: column; }
+  .auth-left {
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 22px 20px;
+    gap: 18px; min-height: 150px;
+  }
+  .auth-left::before, .auth-left::after { display: none; }
+  .auth-logo-icon   { width: 60px; height: 60px; border-radius: 12px; margin-bottom: 0; }
+  .auth-logo-icon img { width: 44px; }
+  .auth-brand       { font-size: 30px; }
+  .auth-tagline     { font-size: 10px; letter-spacing: 1.5px; }
+  .auth-divider, .auth-desc { display: none; }
+  .auth-right       { padding: 16px 14px; align-items: flex-start; flex: 1; min-height: 0; }
+  .auth-layout      { min-height: 100vh; }
+  .form-card        { padding: 24px 18px; border-radius: 16px; box-shadow: none; }
+  .form-title       { font-size: 20px; }
+}
+
+@media (max-width: 480px) {
+  .auth-right       { padding: 12px 10px; }
+  .form-card        { padding: 18px 14px; }
+  .two-input-row    { grid-template-columns: 1fr; }
+  .lang-toggle-auth { top: 8px; right: 8px; }
+}
+
+
+/* ─── Auth Mesaj Kutuları ───────────────────────────────────── */
+.auth-msg-error   { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+.auth-msg-success { background: #D1FAE5; color: #065F46; border: 1px solid #6EE7B7; }
