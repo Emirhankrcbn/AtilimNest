@@ -2,7 +2,7 @@
 
 Üniversite öğrencileri ve eğitmenler için akademik platform: ders notu paylaşımı, yapay zekâ destekli not özetleme, randevu alma, çalışma arkadaşı eşleştirme ve canlı sınıf. Arayüz Türkçe ve İngilizce dillerini destekler.
 
-[Tanıtım videosunu izle (39 sn)](https://cdn.jsdelivr.net/gh/Emirhankrcbn/AtilimNest@main/docs/atilimnest-tanitim.mp4)
+[Tanıtım videosunu izle (50 sn)](https://cdn.jsdelivr.net/gh/Emirhankrcbn/AtilimNest@b78fb95978974ff3e30503ef628951dfe6a75276/docs/atilimnest-tanitim.mp4)
 
 ## Özellikler
 
